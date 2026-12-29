@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.29-2",
+  "version": "2026.12.29-3",
   "updated": "2026-12-29",
   "reviewedAt": "2026-12-29",
   "philosophy": "Legal-only sources (open licenses, official free training, official Internet Archive collections). Video-first. No logins, no paywalls for anything in the hub. Downloaded copies are offline-first; official high-quality (1080p) streams are embedded where the provider publishes them on YouTube.",
@@ -43,6 +43,7 @@
           "media": "video",
           "priority": 2,
           "localPath": "01-data-analytics-foundations/MIT-6.0002-Computational-Thinking",
+          "embed": { "kind": "playlist", "id": "PLUl4u3cNGP619EG1wp0kT-7rDE_Az5TNd", "provider": "MIT OpenCourseWare (official)", "quality": "1080p" },
           "onlineUrl": "https://ocw.mit.edu/courses/6-0002-introduction-to-computational-thinking-and-data-science-fall-2016/",
           "covers": ["Computational thinking", "Monte Carlo simulation", "Graph models", "Stochastic thinking", "Confidence intervals", "Sampling & standard error", "Experimental data", "Linear & integer optimization"],
           "notes": "15 lecture videos (Grimson & Guttag) + materials ZIP (notes, problem sets, code). Pairs with 6.100L Python: optimization → stochastic thinking → simulation → inference."
@@ -348,6 +349,7 @@
           "media": "video",
           "priority": 1,
           "localPath": "01-data-analytics-foundations/MIT-15.071-The-Analytics-Edge/videos",
+          "embed": { "kind": "playlist", "id": "PLUl4u3cNGP61Q_FSXJUGkDJs1SMj5teGq", "provider": "MIT OpenCourseWare (official)", "quality": "1080p" },
           "covers": ["Perception & chart choice", "Dashboard design", "Storytelling with data"],
           "notes": "Unit 7 sessions (files starting 7.x) inside the downloaded flagship course — visualization principles, effective charts and dashboard thinking from MIT Sloan."
         },

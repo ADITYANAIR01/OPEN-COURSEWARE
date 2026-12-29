@@ -58,6 +58,7 @@ function resourceCard(t, r) {
     const play = firstPlayable(r.localPath);
     const doc = firstDoc(r.localPath);
     if (play) actions.push(`<a class="btn btn-primary btn-sm" href="${watchHref(play)}">▶ ${st.vids.length > 1 ? "Watch course" : "Watch"}</a>`);
+    if (r.embed) actions.push(`<a class="btn btn-sm" href="#/online/${enc(r.id)}" title="Official 1080p stream — no login">▶ 1080p stream</a>`);
     if (doc && doc.kind !== "archive") actions.push(`<a class="btn btn-sm" href="${docHref(doc)}">📖 Open ${doc.kind === "pdf" ? "PDF" : "file"}</a>`);
     actions.push(`<a class="btn btn-ghost btn-sm" href="${browseHref(r.localPath)}">🗂 Browse files</a>`);
   }

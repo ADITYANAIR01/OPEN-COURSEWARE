@@ -53,6 +53,19 @@ the catalog stays at v2026.12.29-2 unless resource data changes.
   view re-rendering. Verified live: click → watch page with a random session loading.
   `views.js` + `app.js`.
 
+### Iteration 7 — Video quality: 1080p everywhere + surfaced
+- **Concern:** downloaded courses looked "very low quality" (360p) and the catalog felt dated.
+- **Reality check:** offline downloads cap at 300k/360p (a legal limit — 1080p lives only on
+  YouTube, which can't be downloaded). The catalog is in fact **85% current** (46 of 54
+  resources are 2024–2027); the only old items are deliberate MIT classics (15.071 '17, 6.0002 '16).
+- **Filled the two missing 1080p streams:** MIT 6.0002 (official OCW playlist
+  `PLUl4u3cNGP619EG1wp0kT-7rDE_Az5TNd`) and ae-unit7 (15.071 playlist). **All 4 downloaded
+  video courses now have an official 1080p stream.**
+- **Surfaced 1080p** so nobody is stuck on 360p: downloaded-course cards get a "▶ 1080p
+  stream" button; the watch page gets a prominent "▶ Watch in 1080p" button plus an honest
+  note ("Offline copy is 360p — use Watch in 1080p for HD"). `catalog.json` (v2026.12.29-3),
+  `views.js`, `player.js`. Verified: cards, watch note/button, and the new 6.0002 embed render.
+
 ## v2026.12.29-2 — 2026-12-29 · Post-download integration + UI fixes
 
 ### Downloads & extraction (Phase 2 complete)

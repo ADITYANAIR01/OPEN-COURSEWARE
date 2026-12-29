@@ -44,9 +44,10 @@ export function mountWatch(el, file, own) {
         <div class="muted small mt-1" id="wsub">
           ${res ? `<a href="#/topic/${enc(own.topic.id)}">${esc(res.title)}</a> · ${esc(res.provider)}` : esc(file.path)}
         </div>
+        ${res?.embed ? `<div class="xs faint mt-1">📺 Offline copy is 360p — use "Watch in 1080p" for the official HD stream.</div>` : ""}
         <div class="watch-tools">
           <button class="btn btn-sm" id="doneBtn">✔ Mark complete</button>
-          ${res?.embed ? `<button class="btn btn-sm" id="streamBtn">▶ Official 1080p stream</button>` : ""}
+          ${res?.embed ? `<button class="btn btn-primary btn-sm" id="streamBtn">▶ Watch in 1080p</button>` : ""}
           <a class="btn btn-sm btn-ghost" href="#/browse/${enc(dirOf(file.path))}">🗂 All files</a>
         </div>
         <div class="kbd-hints">
@@ -169,7 +170,7 @@ export function mountWatch(el, file, own) {
         nv.addEventListener("timeupdate", () => { if (Date.now() - lastSave > 5000) { markFile(file.path, { t: nv.currentTime, dur: nv.duration }); lastSave = Date.now(); } });
         nv.addEventListener("ended", () => { if (idx + 1 < playlist.length) goTo(idx + 1); });
         current.video = nv;
-        streamBtn.textContent = "▶ Official 1080p stream";
+        streamBtn.textContent = "▶ Watch in 1080p";
       }
     });
   }

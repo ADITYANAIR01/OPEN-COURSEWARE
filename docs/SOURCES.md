@@ -10,7 +10,7 @@ official archive collections), **no-login-or-paywall** for the learning content
 | # | Provider | Resource | Type | License | Year | Access | Verified |
 |---|----------|----------|------|---------|------|--------|----------|
 | 1 | MIT OpenCourseWare | The Analytics Edge (15.071) — 193 videos + course ZIP | course | CC BY-NC-SA 4.0 | 2017 | downloaded + official 1080p playlist | 2026-12-29 |
-| 2 | MIT OpenCourseWare | Intro to Computational Thinking & Data Science (6.0002) — 15 videos + ZIP | course | CC BY-NC-SA 4.0 | 2016 | downloaded | 2026-12-29 |
+| 2 | MIT OpenCourseWare | Intro to Computational Thinking & Data Science (6.0002) — 15 videos + ZIP | course | CC BY-NC-SA 4.0 | 2016 | downloaded + official 1080p playlist | 2026-12-29 |
 | 3 | MIT OpenCourseWare | Intro to CS & Programming using Python (6.100L, F22) — 26 lectures + ZIP | course | CC BY-NC-SA 4.0 | 2022 | downloaded + official 1080p playlist | 2026-12-29 |
 | 4 | MIT OpenCourseWare | Intro to Probability & Statistics (18.05, S22) — materials ZIP | course | CC BY-NC-SA 4.0 | 2022 | downloaded | 2026-12-29 |
 | 5 | MIT OpenCourseWare | RES.6-012 Introduction to Probability — official YouTube playlist | videos | CC (official channel) | 2018 | online embed | 2026-12-29 |
