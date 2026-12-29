@@ -18,7 +18,7 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 - [ ] Mobile player layout (playlist as bottom sheet)
 - [ ] Keyboard help overlay (?) + shortcut customization
 - [ ] "Surprise me" button: random unwatched video from anywhere in the library
-- [ ] Export/import progress as JSON (backup + move between machines)
+- [x] Export/import progress as JSON (sidebar ⬇ Export / ⬆ Import with confirm — done)
 - [ ] Download-status panel in UI (needs a small bridge to Prism or manifest-diff heuristics: expected vs present files per resource)
 - [ ] Offline PWA manifest + service worker (true offline app shell)
 - [ ] Wire caption tracks into the player: library already ships 417 `.vtt` + 208 `.srt` sidecars (MIT courses) — add `<track>` to `<video>` and convert `.srt`→WebVTT (QA #8; extends the subtitle item above)
@@ -27,7 +27,7 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 - [ ] Contrast pass: light `--text-faint`/`--offline` and dark `--text-faint` sit near/below WCAG AA for small text (QA #9; extends the light-theme item above)
 
 ## Ops
-- [ ] `git init` + first commit (project is not yet versioned)
+- [x] `git init` + first commit (done — branch `main`; `library/` + generated manifest gitignored)
 - [ ] Launchd/shortcut helper to start the server on login (optional)
 - [ ] Manifest diff tool: catalog `localPath` expectations vs actual files → "missing downloads" report
 - [ ] Automation: monthly reminder task to re-run SOURCES watchlist checks

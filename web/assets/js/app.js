@@ -1,7 +1,7 @@
 // App entry: router, sidebar, topbar wiring, theme, rescan.
 
 import {
-  state, initState, reindex, topics, topicStats, libraryStats, initTheme, toggleTheme, fmtBytes,
+  state, initState, reindex, topics, topicStats, libraryStats, initTheme, toggleTheme, fmtBytes, saveProgress,
 } from "./state.js";
 import { api } from "./api.js";
 import { toast, ringSVG, crumbsHTML } from "./ui.js";
@@ -83,6 +83,49 @@ async function rescan() {
   }
 }
 
+// ---------- progress backup (export / import) ----------
+function exportProgress() {
+  const files = Object.keys(state.progress.files || {}).length;
+  const resources = Object.keys(state.progress.resources || {}).length;
+  if (!files && !resources) {
+    toast("Nothing to export yet — watch or complete something first", "err");
+    return;
+  }
+  const blob = new Blob([JSON.stringify(state.progress, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `ocw-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(`Exported ${files} file${files === 1 ? "" : "s"} + ${resources} resource${resources === 1 ? "" : "s"}`, "ok");
+}
+
+function importProgress(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try { data = JSON.parse(reader.result); }
+    catch { toast("That file isn't valid JSON", "err"); return; }
+    if (!data || typeof data !== "object" || (!data.files && !data.resources)) {
+      toast("That doesn't look like an OpenCourseware progress backup", "err");
+      return;
+    }
+    const nFiles = Object.keys(data.files || {}).length;
+    if (!confirm(`Merge this backup (${nFiles} file entries) into your current progress?\nMatching videos will be overwritten by the backup.`)) return;
+    state.progress.files = { ...(state.progress.files || {}), ...(data.files || {}) };
+    state.progress.resources = { ...(state.progress.resources || {}), ...(data.resources || {}) };
+    saveProgress();
+    renderSidebar();
+    renderRoute();
+    toast(`Imported progress — ${nFiles} files`, "ok");
+  };
+  reader.onerror = () => toast("Could not read that file", "err");
+  reader.readAsText(file);
+}
+
 // ---------- boot ----------
 function bind() {
   window.addEventListener("hashchange", renderRoute);
@@ -106,6 +149,14 @@ function bind() {
   $("#themeBtn").addEventListener("click", () => {
     const t = toggleTheme();
     toast(`${t === "dark" ? "🌙 Dark" : "☀️ Light"} theme`);
+  });
+  $("#exportBtn").addEventListener("click", exportProgress);
+  const importFile = $("#importFile");
+  $("#importBtn").addEventListener("click", () => importFile.click());
+  importFile.addEventListener("change", () => {
+    const f = importFile.files && importFile.files[0];
+    if (f) importProgress(f);
+    importFile.value = "";
   });
   $("#menuBtn").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
 }

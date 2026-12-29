@@ -21,6 +21,20 @@ the catalog stays at v2026.12.29-2 unless resource data changes.
   `MIT15_071S17_Session_1.1.01_300k.mp4`), so auto-wiring `<track>` isn't feasible
   without a brittle hash-map. Left in BACKLOG.
 
+### Iteration 2 — Version control
+- `git init` (branch `main`) + `.gitignore` excluding `library/` (7 GB) and the
+  generated `data/manifest.json` — both regenerable. First commit captures the full
+  source (catalog, server, web, scripts, docs — 22 files).
+- Repo-local placeholder identity `adityanair <adityanair@local>`; change it with
+  `git config user.email you@example.com && git commit --amend --reset-author --no-edit`.
+
+### Iteration 3 — Progress backup (export / import)
+- Watch progress lived only in `localStorage` (silently lost on browser-clear or
+  machine-switch). Added sidebar **⬇ Export** (downloads `ocw-progress-YYYY-MM-DD.json`)
+  and **⬆ Import** (merges a backup back, behind a confirm). `index.html` + `app.js`.
+- Verified end-to-end in-browser: export emits correct pretty-printed JSON of the whole
+  progress store; guard toast + import path wired and syntax-clean.
+
 ## v2026.12.29-2 — 2026-12-29 · Post-download integration + UI fixes
 
 ### Downloads & extraction (Phase 2 complete)

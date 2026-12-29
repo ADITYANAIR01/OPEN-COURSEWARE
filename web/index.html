@@ -26,6 +26,11 @@
           <button class="btn btn-ghost btn-sm" id="rescanBtn" title="Re-scan the library folder for new downloads">⟳ Re-scan</button>
           <button class="btn btn-ghost btn-sm" id="themeBtn" title="Toggle light/dark theme">◐ Theme</button>
         </div>
+        <div class="row" style="gap:8px;margin-top:8px">
+          <button class="btn btn-ghost btn-sm" id="exportBtn" title="Download your watch progress as a JSON backup">⬇ Export</button>
+          <button class="btn btn-ghost btn-sm" id="importBtn" title="Restore watch progress from a JSON backup">⬆ Import</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
         <div class="lib-stats" id="libStats">loading library…</div>
       </div>
     </aside>
