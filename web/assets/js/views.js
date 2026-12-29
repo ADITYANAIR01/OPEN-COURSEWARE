@@ -130,6 +130,10 @@ export function renderHome() {
       <div class="banner">🆕 Catalog <b>v${esc(c?.version || "?")}</b> · reviewed ${esc(c?.reviewedAt || "")} ·
         ${ts.length} topics · latest 2026 editions (CS50x 2026, MS Learn 2026, Tableau 2027 course) ·
         offline copies are lecture-quality — official <b>1080p streams embedded</b> where providers publish them</div>
+      <div class="row wrap" style="gap:10px;margin-top:14px">
+        <button class="btn btn-primary" id="surpriseBtn" title="Jump to a random lecture you haven't finished">🎲 Surprise me</button>
+        <span class="muted small">a random unwatched lecture from anywhere in the library</span>
+      </div>
       <div class="stats-row">
         <div class="card stat"><b>${lib.videos}</b><span>videos offline</span></div>
         <div class="card stat"><b>${lib.files}</b><span>files in library</span></div>

@@ -47,6 +47,12 @@ the catalog stays at v2026.12.29-2 unless resource data changes.
   bottom. Verified at a simulated 620px sidebar: footer bottom == sidebar bottom, the nav
   scrolls, and the sidebar itself no longer does. `components.css`.
 
+### Iteration 6 — "🎲 Surprise me"
+- Home-hero button jumps to a random **unwatched** lecture from anywhere in the library
+  (falls back to any video once everything's done). Event-delegated so it survives the
+  view re-rendering. Verified live: click → watch page with a random session loading.
+  `views.js` + `app.js`.
+
 ## v2026.12.29-2 — 2026-12-29 · Post-download integration + UI fixes
 
 ### Downloads & extraction (Phase 2 complete)

@@ -17,7 +17,7 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 - [ ] Light-theme polish pass (contrast audit on badges/rings)
 - [ ] Mobile player layout (playlist as bottom sheet)
 - [ ] Keyboard help overlay (?) + shortcut customization
-- [ ] "Surprise me" button: random unwatched video from anywhere in the library
+- [x] "Surprise me" button: random unwatched video from anywhere in the library (done — home hero 🎲)
 - [x] Export/import progress as JSON (sidebar ⬇ Export / ⬆ Import with confirm — done)
 - [ ] Download-status panel in UI (needs a small bridge to Prism or manifest-diff heuristics: expected vs present files per resource)
 - [ ] Offline PWA manifest + service worker (true offline app shell)

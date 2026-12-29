@@ -126,6 +126,15 @@ function importProgress(file) {
   reader.readAsText(file);
 }
 
+function surpriseMe() {
+  const vids = state.manifest.files.filter((f) => f.kind === "video");
+  if (!vids.length) return;
+  const unwatched = vids.filter((v) => !state.progress.files[v.path]?.done);
+  const pool = unwatched.length ? unwatched : vids;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  location.hash = `#/watch/${encodeURIComponent(pick.path)}`;
+}
+
 // ---------- boot ----------
 function bind() {
   window.addEventListener("hashchange", renderRoute);
@@ -159,6 +168,8 @@ function bind() {
     importFile.value = "";
   });
   $("#menuBtn").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+  // "🎲 Surprise me" (home hero) — delegated, since the button re-renders with the view
+  document.addEventListener("click", (e) => { if (e.target.closest("#surpriseBtn")) surpriseMe(); });
 }
 
 async function boot() {
