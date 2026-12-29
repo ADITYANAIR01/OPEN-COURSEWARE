@@ -45,6 +45,20 @@ Open downloads cap at 300k/360p for these courses. 1080p+ exists only on officia
 YouTube channels; downloading from YouTube violates ToS → the hub **embeds official
 playlists** for 1080p streaming instead (no login). Watch pages carry a quality toggle.
 
+## YouTube educator channels (community — added 2026-12-29)
+
+Free, no-login, embeddable official channels — badged COMMUNITY (like StatQuest/Simplilearn),
+each with an official 1080p playlist embed. Added to answer "catalog feels dated / low-quality"
+with current, reputable video resources:
+
+- **3Blue1Brown** (Grant Sanderson) — *Essence of Linear Algebra*: evergreen visual math for ML/data (foundations).
+- **Andrej Karpathy** (ex-OpenAI/Tesla) — *Neural Networks: Zero to Hero*: build deep learning from scratch (ai-tools).
+- **Alex The Analyst** (Alex Freberg) — *Data Analyst Portfolio Projects*: practical analyst career/portfolio (career).
+- **codebasics** — *Data Analysis Projects, end-to-end*: hands-on Power BI + Excel + SQL projects (projects).
+
+Playlist IDs taken from creator-page / channel search attribution (verified to load as embeds);
+worth a visual spot-check that each is the creator's official upload, not a re-upload.
+
 ## Watchlist (re-verify quarterly / when 2027 content lands)
 
 - [ ] MIT OCW 2027 new data-science offerings (check ocw.mit.edu each quarter)

@@ -66,6 +66,18 @@ the catalog stays at v2026.12.29-2 unless resource data changes.
   note ("Offline copy is 360p — use Watch in 1080p for HD"). `catalog.json` (v2026.12.29-3),
   `views.js`, `player.js`. Verified: cards, watch note/button, and the new 6.0002 embed render.
 
+### Iteration 8 — Catalog expansion: newer free video resources
+- Responding to "catalog feels dated / low-quality": researched and added **4 reputable, free,
+  no-login YouTube educator channels** (badged COMMUNITY like StatQuest), each with an official
+  1080p playlist embed:
+  - **Andrej Karpathy — Neural Networks: Zero to Hero** (ai-tools) — build deep learning from scratch.
+  - **3Blue1Brown — Essence of Linear Algebra** (foundations) — evergreen visual math for ML/data.
+  - **Alex The Analyst — Data Analyst Portfolio Projects** (career) — practical analyst career/portfolio.
+  - **codebasics — Data Analysis Projects, end-to-end** (projects) — hands-on Power BI/Excel/SQL.
+- Catalog **v2026.12.29-4** (54 → 58 resources); coverage still **0 gaps**. Verified: cards render
+  with COMMUNITY badges + Stream 1080p, and all 4 embeds load. Playlist IDs from creator-page/channel
+  search attribution — a visual spot-check is worthwhile (see SOURCES.md).
+
 ## v2026.12.29-2 — 2026-12-29 · Post-download integration + UI fixes
 
 ### Downloads & extraction (Phase 2 complete)
