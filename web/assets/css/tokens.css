@@ -1,0 +1,85 @@
+/* ============================================================
+   OpenCourseware Hub — Design Tokens
+   Dark-first. Light theme via [data-theme="light"].
+   ============================================================ */
+:root {
+  /* color — dark (default) */
+  --bg: #0b0e14;
+  --bg-elev: #0f1420;
+  --surface: #141a29;
+  --surface-2: #1a2234;
+  --surface-3: #212b42;
+  --border: #24304a;
+  --border-soft: #1b2436;
+  --text: #e8edf7;
+  --text-muted: #9da9bf;
+  --text-faint: #8494ad;
+  --accent: #7c66f7;
+  --accent-strong: #9481ff;
+  --accent-soft: rgba(124, 102, 247, 0.16);
+  --accent-2: #38bdf8;
+  --good: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --info: #60a5fa;
+  --offline: #34d399;
+  --online: #60a5fa;
+  --community: #fbbf24;
+
+  /* typography */
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-xs: 0.72rem;
+  --fs-sm: 0.8rem;
+  --fs-md: 0.9rem;
+  --fs-lg: 1.05rem;
+  --fs-xl: 1.3rem;
+  --fs-2xl: 1.7rem;
+  --fs-3xl: 2.2rem;
+  --lh: 1.55;
+
+  /* spacing (4px base) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  /* radii */
+  --r-s: 8px; --r-m: 12px; --r-l: 18px; --r-xl: 24px; --r-pill: 999px;
+
+  /* shadows */
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --sh-2: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --sh-3: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --glow: 0 0 0 1px rgba(124, 102, 247, 0.35), 0 8px 32px rgba(124, 102, 247, 0.18);
+
+  /* motion */
+  --speed: 160ms;
+  --speed-slow: 280ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* layout */
+  --sidebar-w: 288px;
+  --topbar-h: 60px;
+  --maxw: 1280px;
+}
+
+[data-theme="light"] {
+  --bg: #f4f6fb;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eef1f8;
+  --surface-3: #e3e8f3;
+  --border: #d4dbea;
+  --border-soft: #e4e9f2;
+  --text: #17203a;
+  --text-muted: #4d5b76;
+  --text-faint: #5b6b87;
+  --accent: #6449e8;
+  --accent-strong: #5336d6;
+  --accent-soft: rgba(100, 73, 232, 0.12);
+  --sh-1: 0 1px 2px rgba(23, 32, 58, 0.08);
+  --sh-2: 0 8px 24px rgba(23, 32, 58, 0.1);
+  --sh-3: 0 16px 48px rgba(23, 32, 58, 0.14);
+  --offline: #067647;
+  --online: #2f6fed;
+  --community: #b45309;
+}

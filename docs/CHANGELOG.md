@@ -1,0 +1,99 @@
+# Changelog
+
+All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
+
+## Improvement loop — 2026-12-29 (post-build iterations)
+
+Ongoing self-improvement passes (ideas parked in `docs/BACKLOG.md`). Web-asset changes;
+the catalog stays at v2026.12.29-2 unless resource data changes.
+
+### Iteration 1 — Accessibility & polish
+- **Contrast (WCAG AA):** dark `--text-faint` #67738c→#8494ad, light `--text-faint`
+  #7c8aa5→#5b6b87, light `--offline` #0e9f6e→#067647. Verified by computation:
+  3.6→5.6, 3.5→5.4, 3.4→5.7 (:1); OFFLINE badge ≈4.9:1 on its tint. `tokens.css`.
+- **Search focus:** the sidebar search no longer keeps focus after navigation (it was
+  silently disabling player keyboard shortcuts on Watch). `app.js paint()`.
+- **Iframe sandbox:** mirrored-HTML doc iframes get `sandbox="allow-scripts allow-modals"`
+  so OCW pages can't reach the parent frame; the "↗ New tab" button remains the escape
+  hatch. `views.js renderDoc`.
+- **Captions investigated (parked):** 624 of 625 subtitle files are YouTube-ID/hashed
+  names orphaned from the local video filenames (e.g. `…_ww-S4khiumM.vtt` vs
+  `MIT15_071S17_Session_1.1.01_300k.mp4`), so auto-wiring `<track>` isn't feasible
+  without a brittle hash-map. Left in BACKLOG.
+
+## v2026.12.29-2 — 2026-12-29 · Post-download integration + UI fixes
+
+### Downloads & extraction (Phase 2 complete)
+- All Prism downloads finished; ran `scripts/extract.sh` → unpacked 4 MIT course-material
+  ZIPs (15.071, 6.0002, 6.100L, 18.05) into browsable `materials/site/` folders.
+- Extracted the Python Data Science Handbook archive → **136 Jupyter notebooks** now
+  browsable (`library/03-python/Python-Data-Science-Handbook/site/notebooks/`).
+- Library grew 244 → **6635 files (~7.6 GB)**; manifest rebuilt.
+
+### Critical fix — downloaded courses appeared empty
+- Root cause: catalog `localPath` values carried a `library/` prefix while manifest paths
+  are library-relative, so every resource→file match failed (0 files, no Watch/Open
+  buttons, empty Browse, "0 B" topic stats, no 1080p toggle).
+- Fix: stripped the prefix from all 12 `localPath` values **and** added defensive
+  normalization in `state.js initState()` so catalog/manifest drift can't silently recur.
+- Verified: all 12 downloaded resources resolve (e.g. 15.071 → 3871 files, 6.100L → 832).
+
+### Coverage (Phase 5) — every subtopic now has ≥1 resource
+- visualization: added **Matplotlib — official documentation & tutorials** (covers
+  "Plotting (Python)"); blurb updated. URL verified (matplotlib.org/stable/, v3.11.2).
+- web: tagged the freeCodeCamp curriculum hub with "Chart libraries" (its D3 data-viz cert).
+- Coverage re-check: **0 uncovered subtopics** across all 12 topics.
+
+### UI fixes (from browser QA)
+- Continue-watching showed "20816d ago" → now passes the watch timestamp to `relTime()` (`views.js`).
+- Browse rows of extracted mirrors were indistinguishable ("index"/"data" ×hundreds) →
+  rows now show a faint parent-folder path (`views.js renderBrowse`).
+- `dispName()` left version artifacts ("lecture 2 1") → strips the `version-N(_M)` segment (`ui.js`).
+- Search file-row paths overflowed the viewport → `.srow .grow` column-flex + ellipsis (`components.css`).
+- FLAGSHIP pill overlapped the OFFLINE badge → reserved header space on flagship cards (`components.css`).
+
+### Verification
+- Full visual QA driven by a **Muse Ember 1.1 subagent** (image-capable; the orchestrating
+  model can't accept image input): screenshot-verified every view, click-through navigation,
+  real playback/seek, theme/rescan, 390px mobile drawer. Surfaced the critical prefix bug +
+  10 further issues (fixed above or parked in BACKLOG). No app-code console errors remain.
+
+## v2026.12.29-1 — 2026-12-29 · Initial build
+
+### Research
+- Deep research pass across FMHY-listed reputable providers + official sources:
+  MIT OCW, Harvard CS50, Microsoft Learn, Tableau, freeCodeCamp, OpenStax,
+  PY4E, Python Data Science Handbook, Pro Git, StatQuest, open-data portals.
+- Verified licenses, no-login status, recency (2026 editions: CS50x 2026,
+  MS Learn 2026 modules, Excel 2026 tutorial; community Tableau *2027* course).
+- Coverage strategy settled: flagship (MIT 15.071, 193 videos) + topic-wise suite
+  where every subtopic of a commercial syllabus maps to ≥1 resource.
+
+### Catalog
+- `catalog/catalog.json` v2026.12.29-1: 12 topics, ~40 resources, subtopic
+  coverage lists, embeds (official YouTube playlists), licenses, years, notes.
+
+### Downloads (queued via Prism → `library/`)
+- MIT 15.071: course ZIP + 193 session videos (~2 GB, 300k official archive copies)
+- MIT 6.0002: 15 lecture videos + course ZIP
+- MIT 6.100L: course ZIP + 26 official OCW lecture MP4s (360p, ~2.4 GB)
+- MIT 18.05 S2022: full materials ZIP
+- OpenStax: Introductory Statistics 2e + Introductory Business Statistics 2e (PDFs)
+- PY4E book PDF (CC BY 4.0) · Python Data Science Handbook (GitHub master ZIP)
+- Pro Git 2e: PDF + EPUB (official CC book)
+- Quality policy documented: offline = lecture-quality; 1080p via embedded official streams.
+
+### Code
+- `server/scan.py` — library scanner → `data/manifest.json` (kind classification, per-topic stats).
+- `server/serve.py` — zero-dependency hub server: static UI, `/api/{health,catalog,manifest,rescan}`,
+  Range-aware `/media/*` (video seeking), path-traversal guard, 10s manifest cache.
+- `web/` — design system (tokens/base/components CSS, dark-first + light theme),
+  SPA (hash router): Home, Topic (coverage matrix), Browse, Watch (playlist, resume,
+  auto-advance, shortcuts, 1080p stream toggle), Doc (pdf/html/text/ipynb viewer),
+  Online (official embeds), Search. Progress in localStorage; continue-watching;
+  toasts; rescan button; responsive sidebar.
+- `scripts/refresh.sh`, `scripts/extract.sh`.
+
+### Docs
+- README (quickstart + principles), ARCHITECTURE (hierarchy, data flow, schemas,
+  routes, extension guide), SOURCES (provider registry + watchlist), TODOS, BACKLOG.

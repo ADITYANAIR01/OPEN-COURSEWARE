@@ -1,0 +1,10 @@
+# Downloaded library content — regenerable; catalog/catalog.json records what to
+# fetch and docs/SOURCES.md lists the channels. Too large to version (7+ GB).
+library/
+
+# Generated manifest index (built by server/scan.py — never hand-edited)
+data/manifest.json
+
+# macOS / editor cruft
+.DS_Store
+*.log

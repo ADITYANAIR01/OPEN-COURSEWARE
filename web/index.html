@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenCourseware Hub</title>
+  <meta name="description" content="Centralized open-courseware library: downloaded courses + seamless online streams. No logins, no paywalls.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎓%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Topics">
+      <a class="brand" href="#/">
+        <span class="logo">🎓</span>
+        <span><b>OpenCourseware</b><small>hub · 2026 edition</small></span>
+      </a>
+      <div class="searchbox">
+        <input id="searchInput" type="search" placeholder="Search topics, courses, files…  ( / )" autocomplete="off" aria-label="Search">
+      </div>
+      <nav class="topic-nav" id="topicNav" aria-label="Topic navigation"></nav>
+      <div class="sidebar-foot">
+        <div class="row" style="gap:8px">
+          <button class="btn btn-ghost btn-sm" id="rescanBtn" title="Re-scan the library folder for new downloads">⟳ Re-scan</button>
+          <button class="btn btn-ghost btn-sm" id="themeBtn" title="Toggle light/dark theme">◐ Theme</button>
+        </div>
+        <div class="lib-stats" id="libStats">loading library…</div>
+      </div>
+    </aside>
+    <div class="content">
+      <header class="topbar">
+        <button class="btn btn-ghost btn-sm menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+        <div class="grow" id="crumbs"></div>
+        <span class="badge hd" id="qualityBadge" title="Downloaded copies are lecture-quality; official 1080p streams are embedded where available">HD streams embedded</span>
+      </header>
+      <main class="view" id="view" tabindex="-1">
+        <div class="skel" style="height:280px"></div>
+      </main>
+    </div>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script type="module" src="/assets/js/app.js"></script>
+</body>
+</html>
