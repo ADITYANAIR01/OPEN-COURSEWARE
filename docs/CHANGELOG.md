@@ -35,6 +35,18 @@ the catalog stays at v2026.12.29-2 unless resource data changes.
 - Verified end-to-end in-browser: export emits correct pretty-printed JSON of the whole
   progress store; guard toast + import path wired and syntax-clean.
 
+### Iteration 4 — Visual QA of iterations 1-3 (Muse Ember subagent)
+- Focused image-capable pass on the new contrast tokens, the Export/Import buttons and the
+  export flow. **Pass**: contrast readable in both themes, export emitted a correct toast,
+  no regressions across Home/Topic/Browse/Search/Watch, clean console. One minor finding
+  (sidebar footer below the fold at short window heights) → fixed in iteration 5.
+
+### Iteration 5 — Pin the sidebar footer
+- `.topic-nav` is now `min-height:0; overflow-y:auto`, making the topic list the scroll
+  region so `.sidebar-foot` (Re-scan/Theme/Export/Import + stats) stays pinned at the
+  bottom. Verified at a simulated 620px sidebar: footer bottom == sidebar bottom, the nav
+  scrolls, and the sidebar itself no longer does. `components.css`.
+
 ## v2026.12.29-2 — 2026-12-29 · Post-download integration + UI fixes
 
 ### Downloads & extraction (Phase 2 complete)

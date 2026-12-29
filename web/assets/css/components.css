@@ -31,7 +31,7 @@
 .searchbox input::placeholder { color: var(--text-faint); }
 .searchbox input:focus { outline: none; border-color: var(--accent); box-shadow: var(--glow); }
 
-.topic-nav { flex: 1; padding: var(--sp-2) var(--sp-3); display: flex; flex-direction: column; gap: 2px; }
+.topic-nav { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-2) var(--sp-3); display: flex; flex-direction: column; gap: 2px; }
 .nav-topic {
   display: flex; align-items: center; gap: var(--sp-3);
   padding: 9px 10px;
