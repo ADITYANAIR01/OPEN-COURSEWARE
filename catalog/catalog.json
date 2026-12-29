@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.29-4",
+  "version": "2026.12.29-5",
   "updated": "2026-12-29",
   "reviewedAt": "2026-12-29",
   "philosophy": "Legal-only sources (open licenses, official free training, official Internet Archive collections). Video-first. No logins, no paywalls for anything in the hub. Downloaded copies are offline-first; official high-quality (1080p) streams are embedded where the provider publishes them on YouTube.",
@@ -155,6 +155,22 @@
       "blurb": "Zero to data-wrangling: MIT's current Python course (Fall 2022), Dr. Chuck's PY4E book + videos, the free Python Data Science Handbook notebooks (NumPy → Pandas → Matplotlib → Seaborn → ML), and freeCodeCamp's data-analysis certification.",
       "subtopics": ["Variables & types", "Strings & I/O", "Branching", "Iteration & loops", "Functions", "Lists & tuples", "Dictionaries", "Recursion", "Classes & OOP", "Exceptions", "File handling", "Complexity", "NumPy", "Pandas", "Matplotlib", "Seaborn", "scikit-learn", "Web/CSV data", "SQLite"],
       "resources": [
+        {
+          "id": "corey-schafer-python",
+          "title": "Python Programming Beginner Tutorials (Corey Schafer)",
+          "provider": "Corey Schafer",
+          "providerUrl": "https://www.youtube.com/playlist?list=PL-osiE80TeTskrapNbzXhwoFUiLCjGgY7",
+          "license": "Official free channel",
+          "year": 2017,
+          "access": "online",
+          "media": "video",
+          "priority": 4,
+          "noLogin": true,
+          "community": true,
+          "embed": { "kind": "playlist", "id": "PL-osiE80TeTskrapNbzXhwoFUiLCjGgY7", "provider": "Corey Schafer (official channel)", "quality": "1080p" },
+          "covers": ["Variables & types", "Strings & I/O", "Branching", "Iteration & loops", "Functions", "Lists & tuples", "Dictionaries"],
+          "notes": "The gold-standard free Python video series — clear, practical, beginner-to-intermediate. Evergreen fundamentals (Python basics haven't changed); a YouTube-style alternative to the MIT lectures and the py4e book."
+        },
         {
           "id": "mit-6-100l",
           "title": "Introduction to CS and Programming using Python (6.100L)",
@@ -422,6 +438,22 @@
       "subtopics": ["Data modeling", "DAX", "Power Query", "Reports & dashboards", "Publishing", "Tableau worksheets", "Maps", "Dashboard design"],
       "resources": [
         {
+          "id": "lukebarousse-powerbi",
+          "title": "Power BI for Data Analytics — Full Course (Luke Barousse)",
+          "provider": "Luke Barousse",
+          "providerUrl": "https://www.youtube.com/playlist?list=PL_CkpxkuPiT-erQVENjmjmCuXkwdeQkp0",
+          "license": "Official free channel",
+          "year": 2025,
+          "access": "online",
+          "media": "video",
+          "priority": 4,
+          "noLogin": true,
+          "community": true,
+          "embed": { "kind": "playlist", "id": "PL_CkpxkuPiT-erQVENjmjmCuXkwdeQkp0", "provider": "Luke Barousse (official channel)", "quality": "1080p" },
+          "covers": ["Power Query", "Data modeling", "Reports & dashboards", "DAX"],
+          "notes": "Recent (2025) practitioner-led Power BI full course — Power Query ETL, data modeling, DAX and dashboards. A practical complement to Microsoft's official PL-300 training; 1.8M+ views."
+        },
+        {
           "id": "ms-powerbi-hub",
           "title": "Training for Power BI (hub)",
           "provider": "Microsoft Learn",
@@ -669,6 +701,22 @@
       "blurb": "Official free AI training & docs: Microsoft Learn's AI/Copilot modules, MIT's foundational-AI list, GitHub Copilot & Ollama (run LLMs locally), and StatQuest's ML playlist for fundamentals.",
       "subtopics": ["AI concepts", "Prompting & copilots", "Local LLMs", "ML fundamentals", "AI-assisted development"],
       "resources": [
+        {
+          "id": "krishnaik-machine-learning",
+          "title": "Complete Machine Learning (Krish Naik)",
+          "provider": "Krish Naik",
+          "providerUrl": "https://www.youtube.com/playlist?list=PLZoTAELRMXVPBTrWtJkn3wWQxZkmTXGwe",
+          "license": "Official free channel",
+          "year": 2022,
+          "access": "online",
+          "media": "video",
+          "priority": 4,
+          "noLogin": true,
+          "community": true,
+          "embed": { "kind": "playlist", "id": "PLZoTAELRMXVPBTrWtJkn3wWQxZkmTXGwe", "provider": "Krish Naik (official channel)", "quality": "1080p" },
+          "covers": ["ML fundamentals"],
+          "notes": "Comprehensive applied-ML roadmap — scikit-learn, classical algorithms (regression, random forests, clustering), end-to-end projects and interview prep. A practical complement to Karpathy (deep learning from scratch) and StatQuest (ML concepts)."
+        },
         {
           "id": "karpathy-nn-zero-to-hero",
           "title": "Neural Networks: Zero to Hero (Andrej Karpathy)",

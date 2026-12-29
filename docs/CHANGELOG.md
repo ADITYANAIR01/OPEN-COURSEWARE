@@ -78,6 +78,20 @@ the catalog stays at v2026.12.29-2 unless resource data changes.
   with COMMUNITY badges + Stream 1080p, and all 4 embeds load. Playlist IDs from creator-page/channel
   search attribution — a visual spot-check is worthwhile (see SOURCES.md).
 
+### Iteration 9 — Embed verification + 3 more free video channels
+- **Verified** the iteration-8 embeds via a Muse Ember subagent (opened each playlist on
+  YouTube): Karpathy, 3Blue1Brown, Alex The Analyst and codebasics are all the **official
+  creators'** uploads — no mirrors. Nothing to replace.
+- Added 3 more reputable free YouTube educator channels (COMMUNITY-badged, official 1080p
+  embeds, channel-prefix-matched playlists):
+  - **Corey Schafer — Python Programming Beginner Tutorials** (python) — gold-standard free
+    Python series (evergreen fundamentals).
+  - **Luke Barousse — Power BI for Data Analytics** (bi-tools, 2025) — recent practitioner
+    Power BI full course (1.8M+ views).
+  - **Krish Naik — Complete Machine Learning** (ai-tools) — applied-ML roadmap (scikit-learn,
+    classical algorithms, end-to-end projects).
+- Catalog **v2026.12.29-5** (58 → 61 resources); coverage still **0 gaps**; all 3 embeds load.
+
 ## v2026.12.29-2 — 2026-12-29 · Post-download integration + UI fixes
 
 ### Downloads & extraction (Phase 2 complete)

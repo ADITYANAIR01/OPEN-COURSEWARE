@@ -55,9 +55,12 @@ with current, reputable video resources:
 - **Andrej Karpathy** (ex-OpenAI/Tesla) — *Neural Networks: Zero to Hero*: build deep learning from scratch (ai-tools).
 - **Alex The Analyst** (Alex Freberg) — *Data Analyst Portfolio Projects*: practical analyst career/portfolio (career).
 - **codebasics** — *Data Analysis Projects, end-to-end*: hands-on Power BI + Excel + SQL projects (projects).
+- **Corey Schafer** — *Python Programming Beginner Tutorials*: gold-standard free Python series (python).
+- **Luke Barousse** — *Power BI for Data Analytics* (2025): recent practitioner Power BI course (bi-tools).
+- **Krish Naik** — *Complete Machine Learning*: applied-ML roadmap, scikit-learn + projects (ai-tools).
 
-Playlist IDs taken from creator-page / channel search attribution (verified to load as embeds);
-worth a visual spot-check that each is the creator's official upload, not a re-upload.
+The first four were visually confirmed as the creators' official uploads (Muse Ember subagent,
+2026-12-29); the rest are channel-prefix-matched official playlists (same sourcing method).
 
 ## Watchlist (re-verify quarterly / when 2027 content lands)
 
