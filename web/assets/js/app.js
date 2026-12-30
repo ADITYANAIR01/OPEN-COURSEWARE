@@ -1,23 +1,21 @@
-// App entry: router, sidebar, topbar wiring, theme, rescan.
+// App shell v2 — masthead + topic chip bar, search suggestions, progress export/import.
 
 import {
-  state, initState, reindex, topics, topicStats, libraryStats, initTheme, toggleTheme, fmtBytes, saveProgress,
+  state, initState, reindex, topics, topicStats, libraryStats, fmtBytes,
+  saveProgress, searchAll, inProgress, completedWatched, deviceName, setDeviceName,
 } from "./state.js";
 import { api } from "./api.js";
-import { toast, ringSVG, crumbsHTML } from "./ui.js";
+import { toast, crumbsHTML, dispName } from "./ui.js";
 import * as views from "./views.js";
 import { cleanupWatch } from "./player.js";
+import { closeNotes } from "./notes.js";
 
-const $ = (sel) => document.querySelector(sel);
-const viewEl = $("#view");
-const navEl = $("#topicNav");
-const crumbsEl = $("#crumbs");
-const statsEl = $("#libStats");
-const searchInput = $("#searchInput");
+const $ = (s) => document.querySelector(s);
+const viewEl = $("#view"), chipBar = $("#chipBar"), statsEl = $("#libStats"), searchInput = $("#searchInput"), deviceBadgeEl = $("#deviceBadge");
 
-// ---------- router ----------
 const routes = [
   { re: /^#\/$/, run: () => views.renderHome() },
+  { re: /^#\/progress$/, run: () => views.renderProgress() },
   { re: /^#\/topic\/([\w-]+)$/, run: (m) => views.renderTopic(m[1]) },
   { re: /^#\/browse\/(.+)$/, run: (m) => views.renderBrowse(decodeURIComponent(m[1])) },
   { re: /^#\/watch\/(.+)$/, run: (m) => views.renderWatch(decodeURIComponent(m[1])) },
@@ -27,163 +25,185 @@ const routes = [
 ];
 
 function renderRoute() {
-  cleanupWatch();
+  cleanupWatch(); closeNotes(); hideSuggest();
   const hash = location.hash || "#/";
-  for (const r of routes) {
-    const m = hash.match(r.re);
-    if (m) return paint(r.run(m));
-  }
+  for (const r of routes) { const m = hash.match(r.re); if (m) return paint(r.run(m)); }
   paint(views.renderHome());
 }
-
 function paint(out) {
-  viewEl.innerHTML = out.html || "";
-  document.title = out.title ? `${out.title} · OpenCourseware Hub` : "OpenCourseware Hub";
-  crumbsEl.innerHTML = crumbsHTML(out.crumbs);
+  const crumbs = out.crumbs?.length > 1 ? `<nav class="crumbs">${crumbsHTML(out.crumbs)}</nav>` : "";
+  viewEl.innerHTML = crumbs + (out.html || "");
+  document.title = out.title ? `${out.title} · OpenCourseware` : "OpenCourseware";
   if (out.mount) out.mount(viewEl);
   window.scrollTo({ top: 0 });
-  $("#sidebar").classList.remove("open");
   if (document.activeElement === searchInput) searchInput.blur();
+  renderChrome();
 }
 
-// ---------- sidebar ----------
-function renderSidebar() {
-  const activeId = (location.hash.match(/^#\/topic\/([\w-]+)/) || [])[1];
-  navEl.innerHTML = topics()
-    .map((t) => {
+// ---------- chip bar + footer stats ----------
+function renderChrome() {
+  const hash = location.hash || "#/";
+  const activeId = (hash.match(/^#\/topic\/([\w-]+)/) || [])[1];
+  chipBar.innerHTML = `
+    <a class="chip ${hash === "#/" || hash === "" ? "active" : ""}" href="#/">🏠 Home</a>
+    <a class="chip ${hash.startsWith("#/progress") ? "active" : ""}" href="#/progress">📊 My progress <span class="faint">${inProgress().length}/${completedWatched().length}</span></a>
+    <button class="chip accent" id="chipSurprise">🎲 Surprise me</button>
+    <span class="chip-sep"></span>
+    ${topics().map((t) => {
       const st = topicStats(t);
-      return `<a class="nav-topic ${t.id === activeId ? "active" : ""}" href="#/topic/${t.id}" title="${st.videos ? st.doneVideos + "/" + st.videos + " videos · " : ""}${st.docs} docs">
-        <span class="icon">${t.icon || "📚"}</span>
-        <span class="label truncate">${t.name}</span>
-        ${ringSVG(st.pct)}
-      </a>`;
-    })
-    .join("");
+      return `<a class="chip ${t.id === activeId ? "active" : ""}" href="#/topic/${encId(t.id)}" title="${st.pct}% · ${st.videos} videos">${t.icon || "📚"} ${t.name}${st.pct ? ` · ${st.pct}%` : ""}</a>`;
+    }).join("")}`;
+  chipBar.querySelector("#chipSurprise")?.addEventListener("click", surpriseMe);
   const lib = libraryStats();
-  statsEl.innerHTML = `💾 ${lib.files} files · ${fmtBytes(lib.bytes)} · ${lib.videos} videos<br><span class="faint">catalog v${state.catalog?.version || "?"} · ${state.catalog?.updated || ""}</span>`;
+  if (statsEl) statsEl.textContent = `💾 ${lib.files} files · ${fmtBytes(lib.bytes)} · ${lib.videos} videos · catalog v${state.catalog?.version || "?"} · ${state.catalog?.updated || ""}`;
+  if (deviceBadgeEl) deviceBadgeEl.textContent = `🖥 ${deviceName()}`;
+}
+const encId = encodeURIComponent;
+
+// ---------- search suggestions ----------
+let sugBox = null, sugItems = [], sugIdx = -1;
+function ensureSuggest() {
+  if (sugBox) return sugBox;
+  sugBox = document.createElement("div");
+  sugBox.className = "suggest"; sugBox.id = "suggestBox";
+  $("#searchWrap").appendChild(sugBox);
+  return sugBox;
+}
+function hideSuggest() { if (sugBox) sugBox.innerHTML = ""; sugItems = []; sugIdx = -1; }
+function showSuggest(q) {
+  const box = ensureSuggest();
+  if (!q.trim()) return hideSuggest();
+  const { resources, files } = searchAll(q);
+  const res = resources.slice(0, 4).map(({ topic: t, res: r }) => ({
+    icon: r.embed || r.media === "video" ? "🎬" : r.localPath ? "⬇" : "🌐", text: r.title, meta: t.name,
+    href: r.localPath ? `#/browse/${encodeURIComponent(r.localPath)}` : (r.embed ? `#/online/${encodeURIComponent(r.id)}` : r.providerUrl || "#/"),
+    ext: r.localPath || r.embed ? "" : ` target="_blank" rel="noopener"`,
+  }));
+  const vids = files.filter((f) => f.kind === "video").slice(0, 4).map((f) => ({
+    icon: "🎬", text: dispName(f), meta: f.provider || f.topic, href: `#/watch/${encodeURIComponent(f.path)}`, ext: "",
+  }));
+  sugItems = [...res, ...vids];
+  if (!sugItems.length) return hideSuggest();
+  const item = (s) => `<a class="sug-item" href="${s.href}"${s.ext} title="${s.text.replace(/</g, "&lt;")}"><span>${s.icon}</span><span class="sg-main"><span class="st">${s.text.replace(/</g, "&lt;")}</span><span class="sm">${s.meta.replace(/</g, "&lt;")}</span></span></a>`;
+  box.innerHTML = `${res.length ? `<div class="sug-group">Resources</div>${res.map(item).join("")}` : ""}${vids.length ? `<div class="sug-group">Videos</div>${vids.map(item).join("")}` : ""}`;
+  box.querySelectorAll(".sug-item").forEach((a) => a.addEventListener("click", hideSuggest));
+}
+function paintSug() { sugBox?.querySelectorAll(".sug-item").forEach((a, i) => a.classList.toggle("active", i === sugIdx)); }
+function fitPlaceholder() {
+  if (!searchInput) return;
+  searchInput.placeholder = searchInput.clientWidth < 230 ? "Search…  ( / )" : "Search courses, lectures, files…  ( / )";
+}
+function goSearch() {
+  if (sugIdx >= 0 && sugItems[sugIdx]) {
+    const s = sugItems[sugIdx]; hideSuggest();
+    if (s.ext) window.open(s.href, "_blank", "noopener"); else location.hash = s.href;
+  } else {
+    const q = searchInput.value.trim(); hideSuggest();
+    location.hash = q ? `#/search?q=${encodeURIComponent(q)}` : "#/";
+  }
+  searchInput.blur();
 }
 
 // ---------- actions ----------
 async function rescan() {
-  const btn = $("#rescanBtn");
-  btn.disabled = true;
-  btn.textContent = "⟳ Scanning…";
+  const btn = $("#rescanBtn"); if (btn) btn.textContent = "…";
   try {
     await api.rescan();
     state.manifest = await api.manifest(true);
-    reindex();
-    renderSidebar();
-    toast(`Library rescanned: ${state.manifest.fileCount} files · ${fmtBytes(state.manifest.totalBytes)}`);
+    reindex(); renderChrome();
+    toast(`Rescanned: ${state.manifest.fileCount} files · ${fmtBytes(state.manifest.totalBytes)}`, "ok");
     renderRoute();
-  } catch (e) {
-    toast("Rescan failed: " + e.message, "err");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "⟳ Re-scan";
-  }
+  } catch (e) { toast("Rescan failed: " + e.message, "err"); }
+  finally { if (btn) btn.textContent = "⟳"; }
 }
-
-// ---------- progress backup (export / import) ----------
 function exportProgress() {
   const files = Object.keys(state.progress.files || {}).length;
-  const resources = Object.keys(state.progress.resources || {}).length;
-  if (!files && !resources) {
-    toast("Nothing to export yet — watch or complete something first", "err");
-    return;
-  }
-  const blob = new Blob([JSON.stringify(state.progress, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `ocw-progress-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  if (!files && !Object.keys(state.progress.resources || {}).length) { toast("Nothing to export yet", "err"); return; }
+  let notes = {};
+  try { notes = JSON.parse(localStorage.getItem("ocw.notes.v1") || "{}"); } catch { /* none */ }
+  const blob = new Blob([JSON.stringify({ ...state.progress, notes }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = `ocw-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast(`Exported ${files} file${files === 1 ? "" : "s"} + ${resources} resource${resources === 1 ? "" : "s"}`, "ok");
+  toast("Progress exported", "ok");
 }
-
 function importProgress(file) {
   const reader = new FileReader();
   reader.onload = () => {
     let data;
-    try { data = JSON.parse(reader.result); }
-    catch { toast("That file isn't valid JSON", "err"); return; }
-    if (!data || typeof data !== "object" || (!data.files && !data.resources)) {
-      toast("That doesn't look like an OpenCourseware progress backup", "err");
-      return;
-    }
-    const nFiles = Object.keys(data.files || {}).length;
-    if (!confirm(`Merge this backup (${nFiles} file entries) into your current progress?\nMatching videos will be overwritten by the backup.`)) return;
+    try { data = JSON.parse(reader.result); } catch { toast("Invalid JSON", "err"); return; }
+    if (!data?.files && !data?.resources) { toast("Not an OpenCourseware backup", "err"); return; }
+    if (!confirm("Merge this backup into current progress?")) return;
     state.progress.files = { ...(state.progress.files || {}), ...(data.files || {}) };
     state.progress.resources = { ...(state.progress.resources || {}), ...(data.resources || {}) };
     saveProgress();
-    renderSidebar();
-    renderRoute();
-    toast(`Imported progress — ${nFiles} files`, "ok");
+    if (data.notes) { try { localStorage.setItem("ocw.notes.v1", JSON.stringify({ ...JSON.parse(localStorage.getItem("ocw.notes.v1") || "{}"), ...data.notes })); } catch {} }
+    renderRoute(); toast("Imported", "ok");
   };
-  reader.onerror = () => toast("Could not read that file", "err");
+  reader.onerror = () => toast("Could not read file", "err");
   reader.readAsText(file);
 }
-
 function surpriseMe() {
   const vids = state.manifest.files.filter((f) => f.kind === "video");
   if (!vids.length) return;
-  const unwatched = vids.filter((v) => !state.progress.files[v.path]?.done);
-  const pool = unwatched.length ? unwatched : vids;
-  const pick = pool[Math.floor(Math.random() * pool.length)];
-  location.hash = `#/watch/${encodeURIComponent(pick.path)}`;
+  const un = vids.filter((v) => !state.progress.files[v.path]?.done);
+  const pool = un.length ? un : vids;
+  location.hash = `#/watch/${encodeURIComponent(pool[Math.floor(Math.random() * pool.length)].path)}`;
+}
+function showLoadError(err) {
+  viewEl.innerHTML = `<div class="empty"><div class="big">⚠️</div><h2>Couldn't load the library data</h2>
+    <p class="muted small mt1">The request to <b>${location.origin}</b> failed (${String(err?.message || err).replace(/</g, "&lt;")}).</p>
+    <p class="muted small mt1">Start the server from this folder with <span class="mono">python3 server/serve.py --port 8765</span>, then open <a href="http://127.0.0.1:8765" style="color:var(--accent)">http://127.0.0.1:8765</a>.</p>
+    <p class="mt2"><button class="btn btn-primary" onclick="location.reload()">↻ Try again</button></p></div>`;
+  if (statsEl) statsEl.textContent = "library not loaded — see above";
 }
 
 // ---------- boot ----------
 function bind() {
+  fitPlaceholder();
+  window.addEventListener("resize", fitPlaceholder);
   window.addEventListener("hashchange", renderRoute);
-  window.addEventListener("ocw:progress", renderSidebar);
-
-  searchInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      const q = searchInput.value.trim();
-      location.hash = q ? `#/search?q=${encodeURIComponent(q)}` : "#/";
-      searchInput.blur();
-    }
+  window.addEventListener("ocw:progress", renderChrome);
+  searchInput?.addEventListener("input", () => showSuggest(searchInput.value));
+  searchInput?.addEventListener("focus", () => showSuggest(searchInput.value));
+  searchInput?.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); if (!sugItems.length) return;
+      sugIdx = e.key === "ArrowDown" ? Math.min(sugItems.length - 1, sugIdx + 1) : Math.max(0, sugIdx - 1);
+      paintSug();
+    } else if (e.key === "Enter") goSearch();
+    else if (e.key === "Escape") hideSuggest();
   });
+  $("#searchGo")?.addEventListener("click", goSearch);
+  document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) hideSuggest(); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && !/input|textarea/i.test(document.activeElement?.tagName || "")) {
-      e.preventDefault();
-      searchInput.focus();
-    }
+    if (e.key === "/" && !/input|textarea/i.test(document.activeElement?.tagName || "")) { e.preventDefault(); searchInput?.focus(); }
   });
-
-  $("#rescanBtn").addEventListener("click", rescan);
-  $("#themeBtn").addEventListener("click", () => {
-    const t = toggleTheme();
-    toast(`${t === "dark" ? "🌙 Dark" : "☀️ Light"} theme`);
+  $("#surpriseBtn")?.addEventListener("click", surpriseMe);
+  $("#rescanBtn")?.addEventListener("click", rescan);
+  $("#exportBtn")?.addEventListener("click", exportProgress);
+  deviceBadgeEl?.addEventListener("click", () => {
+    const n = prompt("Name this device profile (shown in the footer).\nLeave empty to use the auto-detected name:", deviceName());
+    if (n === null) return; // cancelled
+    setDeviceName(n);
+    renderChrome();
+    toast(`Progress profile: ${deviceName()} — this browser only`);
   });
-  $("#exportBtn").addEventListener("click", exportProgress);
-  const importFile = $("#importFile");
-  $("#importBtn").addEventListener("click", () => importFile.click());
-  importFile.addEventListener("change", () => {
-    const f = importFile.files && importFile.files[0];
-    if (f) importProgress(f);
-    importFile.value = "";
-  });
-  $("#menuBtn").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
-  // "🎲 Surprise me" (home hero) — delegated, since the button re-renders with the view
-  document.addEventListener("click", (e) => { if (e.target.closest("#surpriseBtn")) surpriseMe(); });
+  const imp = $("#importFile");
+  $("#importBtn")?.addEventListener("click", () => imp?.click());
+  imp?.addEventListener("change", () => { if (imp.files?.[0]) importProgress(imp.files[0]); imp.value = ""; });
 }
-
 async function boot() {
-  initTheme();
+  if (location.protocol === "file:") return; // inline hint already shown
+  bind();
   try {
     await initState();
   } catch (e) {
-    viewEl.innerHTML = views.render404("Hub failed to load").html;
-    toast("Could not load catalog/manifest: " + e.message, "err", 6000);
+    showLoadError(e);
     return;
   }
-  bind();
-  renderSidebar();
+  renderChrome();
   renderRoute();
 }
-
 boot();

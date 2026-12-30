@@ -1,6 +1,13 @@
-// Shared UI primitives: toasts, rings, badges, name formatting, empty states.
+// Shared UI primitives: toasts, badges, name formatting, empty states.
 
-import { esc, fmtBytes, fmtTime } from "./state.js";
+import { esc } from "./state.js";
+import { thumbUrl } from "./api.js";
+
+// Real video thumbnail: server-extracted first frame (GET /thumb/<path>, qlmanage —
+// no AI, no image input). If the frame is missing/unsupported the img removes itself
+// on error and the card's procedural gradient (set inline) shows through instead.
+export const thumbImg = (f) =>
+  `<img class="timg" loading="lazy" decoding="async" src="${thumbUrl(f.path)}" alt="" onerror="this.remove()">`;
 
 // ---------- toasts ----------
 export function toast(msg, kind = "ok", ms = 2600) {
@@ -17,19 +24,8 @@ export function toast(msg, kind = "ok", ms = 2600) {
   }, ms);
 }
 
-// ---------- progress ring ----------
-export function ringSVG(pct, size = 26) {
-  const r = (size - 4) / 2;
-  const c = 2 * Math.PI * r;
-  const off = c * (1 - Math.min(100, Math.max(0, pct)) / 100);
-  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
-    <circle class="track" cx="${size / 2}" cy="${size / 2}" r="${r.toFixed(2)}"/>
-    <circle class="val" cx="${size / 2}" cy="${size / 2}" r="${r.toFixed(2)}" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>
-  </svg>`;
-}
-
 // ---------- file kinds ----------
-export const KIND_ICON = {
+const KIND_ICON = {
   video: "🎬", pdf: "📕", archive: "🗜️", book: "📚", notebook: "📓",
   data: "📊", code: "🧩", doc: "📄", image: "🖼️", other: "📦",
 };
@@ -89,7 +85,7 @@ export function crumbsHTML(list) {
 // ---------- empty / error states ----------
 export function emptyState(icon, title, body = "", actionHTML = "") {
   return `<div class="empty"><div class="big">${icon}</div><h3>${esc(title)}</h3>
-    <p class="muted small mt-2">${body}</p>${actionHTML ? `<div class="mt-4 row" style="justify-content:center">${actionHTML}</div>` : ""}</div>`;
+    <p class="muted small mt2">${body}</p>${actionHTML ? `<div class="mt4 row" style="justify-content:center">${actionHTML}</div>` : ""}</div>`;
 }
 
-export { esc, fmtBytes, fmtTime };
+export { esc };

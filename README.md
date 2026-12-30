@@ -18,6 +18,9 @@ scripts/extract.sh
 
 # 3. any time files change: re-scan the library
 scripts/refresh.sh
+
+# 4. (optional) pre-warm real video thumbnails — the server also does this on demand
+scripts/thumbs.sh
 ```
 
 Open **http://127.0.0.1:8765** — that's the whole setup.
@@ -29,10 +32,11 @@ Open **http://127.0.0.1:8765** — that's the whole setup.
 | `catalog/catalog.json` | Master catalog: 12 topics → subtopics → resources (downloaded + online, licenses, embeds) |
 | `library/` | **All downloaded content**, organized `library/<topic-folder>/<Provider-Name>/` |
 | `data/manifest.json` | Generated index of everything in `library/` (kind, size, topic) |
-| `server/serve.py` | Zero-dependency hub server (static UI + JSON API + Range-aware media) |
+| `server/serve.py` | Zero-dependency hub server (static UI + JSON API + Range-aware media + `/thumb` frames) |
 | `server/scan.py` | Library scanner → manifest |
+| `server/thumbs.py` | Video thumbnail extraction (macOS Quick Look first frames → `data/thumbs/`) |
 | `web/` | The hub web app (design system + SPA views + player) |
-| `scripts/` | `refresh.sh` (re-scan), `extract.sh` (unzip course packages) |
+| `scripts/` | `refresh.sh` (re-scan), `extract.sh` (unzip course packages), `thumbs.sh` (video thumbnails) |
 | `docs/` | SOURCES (provider registry), ARCHITECTURE, CHANGELOG, BACKLOG, TODOS |
 
 ## Coverage strategy
@@ -52,6 +56,15 @@ Official open *downloads* for these MIT courses are 300k/360p lecture-quality
 downloading from YouTube violates their ToS, so the hub **embeds the official
 playlists** for 1080p streaming (no login) alongside every downloaded course.
 Each watch page has a "▶ Official 1080p stream" toggle.
+
+## Progress & devices
+
+Watch progress lives in **this browser profile only** (localStorage, `ocw.progress.v1`) —
+nothing goes to the server, and every other device or browser profile keeps its **own
+separate timeline** (nothing syncs, nothing is shared — by design). The footer badge
+(🖥) names the current profile; click it to rename. Clearing browser data erases
+progress: back up with **⬇ Export progress** and restore anywhere with **⬆ Import**
+(merges a backup in).
 
 ## Principles
 

@@ -3,49 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OpenCourseware Hub</title>
-  <meta name="description" content="Centralized open-courseware library: downloaded courses + seamless online streams. No logins, no paywalls.">
+  <title>OpenCourseware</title>
+  <meta name="description" content="OpenCourseware Hub: downloaded offline courses + official free streams. No logins, no paywalls.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎓%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/assets/css/tokens.css">
-  <link rel="stylesheet" href="/assets/css/base.css">
-  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-  <div class="app" id="app">
-    <aside class="sidebar" id="sidebar" aria-label="Topics">
-      <a class="brand" href="#/">
-        <span class="logo">🎓</span>
-        <span><b>OpenCourseware</b><small>hub · 2026 edition</small></span>
-      </a>
-      <div class="searchbox">
-        <input id="searchInput" type="search" placeholder="Search topics, courses, files…  ( / )" autocomplete="off" aria-label="Search">
-      </div>
-      <nav class="topic-nav" id="topicNav" aria-label="Topic navigation"></nav>
-      <div class="sidebar-foot">
-        <div class="row" style="gap:8px">
-          <button class="btn btn-ghost btn-sm" id="rescanBtn" title="Re-scan the library folder for new downloads">⟳ Re-scan</button>
-          <button class="btn btn-ghost btn-sm" id="themeBtn" title="Toggle light/dark theme">◐ Theme</button>
-        </div>
-        <div class="row" style="gap:8px;margin-top:8px">
-          <button class="btn btn-ghost btn-sm" id="exportBtn" title="Download your watch progress as a JSON backup">⬇ Export</button>
-          <button class="btn btn-ghost btn-sm" id="importBtn" title="Restore watch progress from a JSON backup">⬆ Import</button>
-          <input type="file" id="importFile" accept="application/json,.json" hidden>
-        </div>
-        <div class="lib-stats" id="libStats">loading library…</div>
-      </div>
-    </aside>
-    <div class="content">
-      <header class="topbar">
-        <button class="btn btn-ghost btn-sm menu-btn" id="menuBtn" aria-label="Menu">☰</button>
-        <div class="grow" id="crumbs"></div>
-        <span class="badge hd" id="qualityBadge" title="Downloaded copies are lecture-quality; official 1080p streams are embedded where available">HD streams embedded</span>
-      </header>
-      <main class="view" id="view" tabindex="-1">
-        <div class="skel" style="height:280px"></div>
-      </main>
+  <header class="masthead">
+    <a class="logo" href="#/">
+      <span class="logo-mark">▶</span>
+      <span class="lt"><b>OpenCourseware</b><small>hub · 2026 edition</small></span>
+    </a>
+    <div class="search-wrap" id="searchWrap">
+      <input class="search-pill" id="searchInput" type="search" placeholder="Search courses, lectures, files…  ( / )" autocomplete="off" aria-label="Search">
+      <button class="search-go" id="searchGo" aria-label="Search">⌕</button>
     </div>
-  </div>
+    <nav class="head-actions" aria-label="Quick actions">
+      <a class="btn btn-ghost btn-sm" href="#/progress"><span class="lbl">My progress</span>📊</a>
+      <button class="icon-btn" id="surpriseBtn" title="Surprise me — random unwatched lecture">🎲</button>
+      <button class="icon-btn" id="rescanBtn" title="Re-scan the library folder">⟳</button>
+    </nav>
+  </header>
+  <nav class="chipbar" id="chipBar" aria-label="Topics"></nav>
+  <main class="view" id="view" tabindex="-1"><div class="skel"></div></main>
+  <footer style="padding:0 28px 34px;max-width:1560px;margin:0 auto" class="faint xs">
+    <button class="btn btn-ghost btn-sm" id="deviceBadge" title="Progress is stored in THIS browser profile only — every other device and browser profile keeps its own separate timeline (nothing syncs, nothing is shared). Clearing browser data erases it: back up with ⬇ Export. Click to rename this profile.">🖥 Device</button>
+    · <span id="libStats">loading library…</span>
+    · <button class="btn btn-ghost btn-sm" id="exportBtn">⬇ Export progress</button>
+    <button class="btn btn-ghost btn-sm" id="importBtn">⬆ Import</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </footer>
   <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script>
+    if (location.protocol === "file:") {
+      document.getElementById("view").innerHTML =
+        '<div class="empty"><h2>Open this through the server, not as a file</h2>' +
+        '<p style="margin-top:8px">Run <code>python3 server/serve.py --port 8765</code> in this folder, ' +
+        'then visit <a href="http://127.0.0.1:8765" style="color:var(--accent)">http://127.0.0.1:8765</a>.</p></div>';
+    }
+  </script>
   <script type="module" src="/assets/js/app.js"></script>
 </body>
 </html>

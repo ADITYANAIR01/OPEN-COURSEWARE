@@ -90,6 +90,7 @@ library/ ──▶ scan.py ──▶ manifest.json ──▶ /api/manifest   ├
 | `GET /api/manifest[?fresh=1]` | library index (10s cache) |
 | `POST /api/rescan` | force rebuild + return counts |
 | `GET|HEAD /media/<path>` | library file with **HTTP Range** (video seeking), MIME by type, traversal-guarded |
+| `GET /thumb/<path>` | real video thumbnail — Quick-Look first frame cached in `data/thumbs/` (`server/thumbs.py`, no AI/image input); ETag + 1h cache; 404 → UI gradient fallback |
 
 ## Frontend routes (hash router, `web/assets/js/app.js`)
 
@@ -127,6 +128,13 @@ library/ ──▶ scan.py ──▶ manifest.json ──▶ /api/manifest   ├
 
 Topic progress = completed videos / total videos. Auto-complete at ≥92% watched.
 Manual ✔ on any file/doc/online resource. No accounts, no server state.
+
+**Per-browser-profile isolation:** the store lives in one browser profile's localStorage —
+devices and profiles never share or sync progress (each keeps its own timeline by design).
+A device label (`ocw.device.name`, auto-detected OS · browser, click-to-rename in the
+footer badge) tells you which profile you're in. Clearing browser data erases progress;
+⬇ Export / ⬆ Import (JSON, merges) is the backup and move mechanism. Notes share the same
+isolation model (`ocw.notes.v1`).
 
 ## How to extend
 

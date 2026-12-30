@@ -5,6 +5,9 @@ library/
 # Generated manifest index (built by server/scan.py — never hand-edited)
 data/manifest.json
 
+# Generated video thumbnails (built by server/thumbs.py via qlmanage — regenerable)
+data/thumbs/
+
 # macOS / editor cruft
 .DS_Store
 *.log

@@ -2,6 +2,134 @@
 
 All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
+## Improvement loop — 2026-12-30
+
+### Iteration 13 — Dead-code & junk cleanup (pre-commit audit)
+- Full audit before the first push: every module export cross-referenced against imports,
+  every CSS class cross-referenced against HTML/JS usage (167 classes scanned), file/folder
+  junk sweep.
+- **Dead JS removed:** `state.js` — `lastWatched`, `prettyName`, `initTheme`/`toggleTheme`
+  + `TKEY` (theme was a stub); `ui.js` — `ringSVG` + dead `fmtBytes`/`fmtTime` re-export;
+  un-exported what nothing imports (`KIND_ICON`, `getJSON`).
+- **Dead UI removed:** the ◐ theme button stub (toast-only handler, QA-flagged in
+  iteration 10; BACKLOG item closed — a real light theme would re-add rules + toggle).
+- **Dead CSS removed:** `.tmp-note`, `.stat-row` (×3, orphaned by iteration 11), `.ring`
+  (orphaned by the ringSVG removal), `.mb4`.
+- **Bug fixed:** `emptyState()` emitted `mt-2`/`mt-4` but the scale defines `mt2`–`mt4`
+  (no hyphen) — those margins never applied; class names corrected.
+- **Junk removed:** root `.DS_Store`, empty `web/assets/img/`. Empty `library/<topic>/`
+  folders kept deliberately (download scaffolding, gitignored).
+- Verified: `node --check` ×7, zero dangling references, CSS dead-class re-audit clean.
+
+### Iteration 12 — Per-device progress: explicit profile identity (isolation-only)
+- Context: progress already lives in each browser's localStorage (`ocw.progress.v1`), so
+  it is *de facto* per-profile — but nothing told the viewer which profile they were in,
+  and its ephemeral nature (lost on browser-data clear) was undocumented. Decision:
+  keep the zero-server model (option "browser-profile isolation only"); no server state.
+- `state.js`: device identity helpers — `detectDevice()` (OS · browser from UA, with
+  iPad/maxTouchPoints handling), `deviceName()` (custom label or auto), `setDeviceName()`
+  (persisted in `ocw.device.name`, 40-char cap, empty = back to auto; safe in private
+  mode).
+- Footer: new **🖥 device badge** (`index.html` + `app.js renderChrome`) shows the current
+  profile name; click → prompt → rename → toast. Tooltip states the full model: this
+  browser profile only, no sync across devices/profiles, export = backup.
+- Docs: README gains a "Progress & devices" section; ARCHITECTURE's progress-model section
+  documents per-profile isolation, the label key, and export/import as the move mechanism.
+- **QA (Muse Ember 1.1 subagent): SHIP.** Desktop footer row intact (`🖥 Mac · Chrome ·
+  💾 … · Export · Import`); rename → toast → persisted across reload; empty-name resets to
+  auto; 390px mobile wraps cleanly with zero horizontal overflow; 0 console entries.
+  Isolation demonstrated live: the QA browser's *empty* profile showed `My progress 0/0`
+  while the user's profile kept `2/2` + all 5 progress files — untouched by rename/reset.
+
+### Iteration 11 — Learner-first Home (de-populate the first screen)
+- UX review: a brand-new visitor faced an inventory paragraph (file counts, GB, catalog
+  version), a 4-card stats row, and 12 topic cards all shouting "0% covered" — before any
+  "where do I begin?" affordance (rails/hero only exist *after* progress). Reframed Home
+  from "collection browser" to "learning path"; nothing removed from the app, everything
+  power-user demoted to states/toggles/footer.
+- **One actionable hero** (`views.js renderHome`): resume card when progress exists;
+  otherwise a **"Start here"** card — data-driven flagship detection (local course with
+  the most lessons → MIT 15.071, Lesson 1 of 193) with real thumbnail + "▶ Start lesson 1".
+- **Merged rails:** "Continue watching" + "Recently watched" → one "Jump back in" rail
+  (in-progress first, deduped, capped 12). "Because you started …" gated behind ≥5 videos
+  touched.
+- **Stats out of the hero:** inventory paragraph + stats row deleted — counts and catalog
+  version already live in the footer (`app.js` libStats); quality-policy note already
+  appears on Watch/Online pages.
+- **Progressive-disclosure topic cards:** unstarted cards show icon + name + blurb +
+  "🎬 N videos · ▶ Start" (or "🌐 N free online resources"); % badge, progress bar and
+  detailed meta (📄 counts, 🎯 CWH mapping) appear only once `topicStarted(t)` (new helper:
+  any watched file under the topic's localPaths).
+- `node --check` clean; served asset verified. Visual QA delegated to the **Muse Ember
+  1.1 subagent** (fresh-user + returning-user states, hero click-through, rail gate,
+  console hygiene).
+- **QA round 1:** fresh-user home **PASS** — "Start learning." + subline, Start-here hero
+  with a real first frame (bipartite-matching slide), no stats row/rails/0% bars, footer
+  stats + catalog version intact; hero → watch (193-lesson playlist) → play → resume hero
+  loop works; 0 console entries, 49/49+1×206 requests clean, 20/20 `/thumb` 200s.
+  Verdict *don't ship* on four defects → all addressed:
+  1. Subline said "card **above**" while the hero sits **below** it → reworded
+     ("Start with the card below, or browse by topic.").
+  2. Topics sharing one video folder (visualization ← `ae-unit7` → same 15.071 videos)
+     rendered a "0%" badge + 0-width bar after one watched video → `%`/bar now gated on
+     `pct > 0` (detailed meta still honest for genuinely-started topics).
+  3. Half-clipped bottom line on 3-line topic-card blurbs (fractional clamp height) →
+     explicit `line-height:1.5` + `max-height:4.5em` on `.topic-card .blurb` so the
+     clamp always cuts on a line boundary.
+  4. "Jump back in" rail empty with exactly one history item → **intended**: the resume
+     hero *is* the newest item and the rail dedupes it (duplicating the card is worse);
+     the rail appears at ≥2 distinct history items.
+- **QA round 2 (Muse Ember 1.1 subagent): SHIP.** All four fixes verified visually + in
+  DOM: no 0% badges/bars on any topic card; subline reads "Start with the card below…";
+  blurbs clamp on line boundaries (computed `max-height` = 3 × line-height); the
+  Jump-back-in rail appears exactly when a 2nd distinct history item exists (hero deduped,
+  real thumbnail + duration badge), "Because you started…" still gated (<5 touched);
+  fresh state clean after `localStorage.clear()`. Hygiene: 0 console entries, 62×200 +
+  2×206 (video ranges), 22/22 `/thumb` → 200, 0 responses ≥400. Residual cosmetic notes
+  (non-blocking): a 1-item rail row looks sparse; topic meta text stays small/grey.
+
+### Iteration 10 — Real video thumbnails (no AI, no image input)
+- Video cards previously showed only procedural gradients (`thumbGrad`). They now overlay
+  **real first frames** extracted from the actual library videos — deterministic frame
+  extraction via macOS Quick Look (`qlmanage`), zero dependencies, **no AI model and no
+  image input anywhere in the pipeline**.
+- `server/thumbs.py` (new): extracts one 480px PNG per video into `data/thumbs/<relpath>.png`
+  (atomic stage+rename, parallel `--jobs`, `--force` to regenerate). Batch-warmed all
+  **234/234** library videos in 35s (~33 MB total).
+- `server/serve.py`: new `GET /thumb/<path>` route — serves the cached frame with
+  ETag + 304 revalidation and 1h browser cache; image files serve themselves; anything
+  else 404s so the UI keeps its gradient fallback. Traversal-guarded via `_safe()`.
+- Web UI: `thumbImg()` primitive (`ui.js`) renders `<img class="timg" loading="lazy"
+  onerror="this.remove()">` over the inline gradient — if a frame is ever missing the
+  img removes itself and the gradient shows through (`.timg`/`.pglyph` in `style.css`;
+  play glyph + duration/progress badges stay layered above the frame). Wired into Home
+  rails, the Continue-watching hero (`views.js`) and the Watch "Up next" rail (`player.js`).
+- `scripts/thumbs.sh` (new) wraps batch generation; `.gitignore` excludes `data/thumbs/`
+  (regenerable); README + ARCHITECTURE route table updated.
+
+### Verification (Iteration 10)
+- HTTP-level (orchestrating model, image-free): first request generates on demand
+  (200 · image/png · 480×270 · 0.25s), cached request 1ms, `If-None-Match` → 304,
+  non-video/traversal/missing → 404; all 234 frames cached and spot-served across topics;
+  `py_compile` + `node --check` clean on every touched file.
+- Visual QA delegated to a **Muse Ember 1.1 subagent** (`opencode/muse-ember-1.1-free`,
+  image-capable) per the established pattern (iteration 4): the orchestrating model
+  (nvidia/qwen4-35b-a3b) cannot accept image input, so all snapshot interpretation happens
+  in the subagent. **Verdict: ship** (re-verified after a server restart mid-QA):
+  - Watch "Up next": **26/26** real frames — lecturer at chalkboard, classroom with
+    projector screen, etc.; 3 lectures show the genuine MIT-red copyright slate (first
+    frame, parked in BACKLOG). ▶ glyph + duration/progress badges correctly layered,
+    no stretching, 0 broken images after full scroll.
+  - Home: after ~7s of playback, the Continue hero + "Continue watching" rail show the
+    same real frame ("BISECTION SEARCH" slide) with correct resume text.
+  - Network/console: **26/26 `/thumb` requests → HTTP 200**, 0 failures, 0 console
+    entries; topic pages issue no `/thumb` requests (icon cards by design).
+  - Light-theme checkpoint blocked by the pre-existing ◐ stub (toast-only handler, no
+    `[data-theme="light"]` rules) — unrelated to thumbnails; parked in BACKLOG.
+  - Post-QA polish: stronger dual text-shadow on `.pglyph` (QA noted low contrast of the
+    bare glyph over bright slides). Non-blocking findings (slate first frames, duration
+    badges need prior playback) parked in BACKLOG.
+
 ## Improvement loop — 2026-12-29 (post-build iterations)
 
 Ongoing self-improvement passes (ideas parked in `docs/BACKLOG.md`). Web-asset changes;

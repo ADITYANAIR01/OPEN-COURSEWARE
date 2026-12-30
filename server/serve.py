@@ -24,6 +24,7 @@ LIB = ROOT / "library"
 CATALOG = ROOT / "catalog" / "catalog.json"
 sys.path.insert(0, str(ROOT / "server"))
 import scan  # noqa: E402  (local module)
+import thumbs  # noqa: E402  (local module — qlmanage frame extraction, no AI/image input)
 
 MIME_EXTRA = {
     ".mp4": "video/mp4", ".m4v": "video/mp4", ".mkv": "video/x-matroska",
@@ -60,6 +61,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json_manifest(fresh)
         if path.startswith("/media/"):
             return self._media(path[len("/media/"):])
+        if path.startswith("/thumb/"):
+            return self._thumb(path[len("/thumb/"):])
         return self._static(path)
 
     def do_HEAD(self):
@@ -82,7 +85,8 @@ class Handler(BaseHTTPRequestHandler):
     # ---------- handlers ----------
     def _json_manifest(self, fresh: bool):
         now = time.time()
-        if fresh or _manifest_cache["data"] is None or now - _manifest_cache["at"] > 10:
+        # Cache for 1h (was 10s — idle reloads re-scanned all 6,635 files). Use POST /api/rescan or ?fresh=1 to refresh.
+        if fresh or _manifest_cache["data"] is None or now - _manifest_cache["at"] > 3600:
             _manifest_cache["data"] = scan.build_manifest()
             _manifest_cache["at"] = now
         self._json(_manifest_cache["data"])
@@ -157,6 +161,47 @@ class Handler(BaseHTTPRequestHandler):
                     remaining -= len(chunk)
         except (BrokenPipeError, ConnectionResetError):
             pass  # user navigated away mid-stream
+
+    def _thumb(self, rel: str):
+        """Real thumbnail for a library video: a Quick-Look-extracted first frame,
+        cached as PNG under data/thumbs/. No AI, no image input — deterministic.
+        404 means 'no thumbnail'; the UI keeps its procedural gradient fallback."""
+        f = self._safe(LIB, rel)
+        if f is None:
+            return self._text(404, "Not found in library/")
+        rel_posix = urllib.parse.unquote(rel)
+        ext = f.suffix.lower()
+        if ext in thumbs.IMAGE_EXT:
+            # Image files are their own thumbnail.
+            ctype = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
+            body = f.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "max-age=3600")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if ext not in thumbs.VIDEO_EXT:
+            return self._text(404, "No thumbnail for this file type")
+        p = thumbs.get(rel_posix, f)
+        if p is None:
+            return self._text(404, "Thumbnail extraction failed (format unsupported?)")
+        st = p.stat()
+        etag = f'W/"{int(st.st_mtime)}-{st.st_size}"'
+        if self.headers.get("If-None-Match") == etag:
+            self.send_response(304)
+            self.send_header("ETag", etag)
+            self.end_headers()
+            return
+        body = p.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "image/png")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("ETag", etag)
+        self.send_header("Cache-Control", "max-age=3600")  # local hub; revalidate hourly
+        self.end_headers()
+        self.wfile.write(body)
 
     def _json(self, obj, code=200):
         body = json.dumps(obj).encode()

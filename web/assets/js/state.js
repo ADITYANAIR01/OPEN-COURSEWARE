@@ -3,7 +3,6 @@
 import { api } from "./api.js";
 
 const PKEY = "ocw.progress.v1";
-const TKEY = "ocw.theme";
 
 function loadProgress() {
   try {
@@ -119,12 +118,6 @@ export function continueWatching(n = 6) {
     .map(([p, v]) => ({ file: state.byPath.get(p), ...v }));
 }
 
-export function lastWatched() {
-  const entries = Object.entries(state.progress.files).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
-  for (const [p] of entries) if (state.byPath.has(p)) return p;
-  return null;
-}
-
 // ---------- search ----------
 export function searchAll(qRaw) {
   const q = qRaw.trim().toLowerCase();
@@ -172,24 +165,93 @@ export function relTime(ts) {
   return `${Math.round(hrs / 24)}d ago`;
 }
 
-export function prettyName(name) {
-  return String(name || "")
-    .replace(/\.(mp4|pdf|zip|epub|ipynb|csv|json|py|html|md|txt)$/i, "")
-    .replace(/[_-]+/g, " ")
-    .replace(/mit(\d+)/i, "MIT $1")
-    .trim();
+// TEMP v2 additions — rails, resume, heatmap, notes (same progress store).
+const dirOfPath = (p) => p.slice(0, p.lastIndexOf("/"));
+
+export function watchedFiles(n = 400) {
+  return Object.entries(state.progress.files)
+    .filter(([p]) => state.byPath.has(p))
+    .sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0))
+    .slice(0, n)
+    .map(([p, v]) => ({ file: state.byPath.get(p), ...v }));
+}
+export function inProgress() { return watchedFiles().filter((x) => !x.done && (x.t || 0) > 5); }
+export function completedWatched() { return watchedFiles().filter((x) => x.done); }
+export function lessonInfo(path) {
+  const vids = videosUnder(dirOfPath(path));
+  return { idx: vids.findIndex((f) => f.path === path) + 1, total: vids.length };
+}
+export function resumeCandidate() {
+  const cw = continueWatching(1)[0];
+  return cw ? { ...cw, ...lessonInfo(cw.file.path) } : null;
+}
+export function recentTopic() {
+  const w = watchedFiles(1)[0];
+  return w ? ownerResource(w.file.path)?.topic || null : null;
+}
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export function activityMap() {
+  const map = new Map();
+  const bump = (ts) => { if (!ts) return; const k = dayKey(new Date(ts)); map.set(k, (map.get(k) || 0) + 1); };
+  for (const v of Object.values(state.progress.files)) bump(v.ts);
+  for (const v of Object.values(state.progress.resources)) bump(v.ts);
+  return map;
+}
+export function watchTotals() {
+  let minutes = 0, doneVids = 0, partial = 0;
+  for (const [p, v] of Object.entries(state.progress.files)) {
+    if (!state.byPath.has(p)) continue;
+    const dur = v.dur || 0, t = Math.min(v.t || 0, dur || Infinity);
+    if (v.done) { doneVids++; minutes += Math.round((dur || t) / 60); }
+    else if (t > 5) { partial++; minutes += Math.round(t / 60); }
+  }
+  return { minutes, doneVids, partial, resourcesDone: Object.values(state.progress.resources).filter((r) => r.done).length };
+}
+export function streakDays() {
+  const map = activityMap(), cur = new Date();
+  cur.setHours(0, 0, 0, 0);
+  if (!map.has(dayKey(cur))) cur.setDate(cur.getDate() - 1);
+  let s = 0;
+  while (map.has(dayKey(cur))) { s++; cur.setDate(cur.getDate() - 1); }
+  return s;
+}
+// ---------- device-profile identity ----------
+// Progress is per browser profile (this localStorage store) — never synced, never
+// shared. The device label tells the viewer WHICH profile they're in; renaming is
+// cosmetic and stored alongside the progress store.
+const DKEY = "ocw.device.name";
+export function detectDevice() {
+  const ua = navigator.userAgent;
+  const os = /iPhone|iPod/.test(ua) ? "iPhone"
+    : /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? "iPad"
+    : /Macintosh|Mac OS X/.test(ua) ? "Mac"
+    : /Windows/.test(ua) ? "Windows"
+    : /CrOS/.test(ua) ? "ChromeOS"
+    : /Android/.test(ua) ? "Android"
+    : /Linux/.test(ua) ? "Linux" : "Device";
+  const browser = /Edg\//.test(ua) ? "Edge"
+    : /OPR\//.test(ua) ? "Opera"
+    : /Firefox\//.test(ua) ? "Firefox"
+    : /Chrome\//.test(ua) ? "Chrome"
+    : /Safari\//.test(ua) ? "Safari" : "Browser";
+  return `${os} · ${browser}`;
+}
+export function deviceName() {
+  try { const n = localStorage.getItem(DKEY); if (n && n.trim()) return n.trim(); } catch { /* private mode */ }
+  return detectDevice();
+}
+export function setDeviceName(name) {
+  const n = String(name || "").trim().slice(0, 40);
+  try { if (n) localStorage.setItem(DKEY, n); else localStorage.removeItem(DKEY); } catch { /* private mode */ }
+  return deviceName();
 }
 
-// ---------- theme ----------
-export function initTheme() {
-  const saved = localStorage.getItem(TKEY);
-  const theme = saved || "dark";
-  document.documentElement.dataset.theme = theme;
-  return theme;
-}
-export function toggleTheme() {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  localStorage.setItem(TKEY, next);
-  return next;
+const NKEY = "ocw.notes.v1";
+function loadNotes() { try { const n = JSON.parse(localStorage.getItem(NKEY)); return n && typeof n === "object" ? n : {}; } catch { return {}; } }
+export const allNotes = () => loadNotes();
+export function getNote(path) { return loadNotes()[path] || null; }
+export function setNote(path, text) {
+  const n = loadNotes();
+  if (text && text.trim()) n[path] = { text, ts: Date.now() }; else delete n[path];
+  try { localStorage.setItem(NKEY, JSON.stringify(n)); } catch { /* quota */ }
 }

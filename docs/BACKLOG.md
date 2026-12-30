@@ -25,6 +25,9 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 - [ ] Sandbox mirrored-HTML doc iframes so OCW tracking scripts don't fire in-page (QA #11)
 - [ ] UI polish bundle: clear/blur sidebar search on route change · stop sidebar topic-label truncation · mobile-drawer scrim/close affordance (QA #10)
 - [ ] Contrast pass: light `--text-faint`/`--offline` and dark `--text-faint` sit near/below WCAG AA for small text (QA #9; extends the light-theme item above)
+- [ ] Thumbnails from a few seconds in, not t=0: a few MIT lectures open on a solid red copyright slate, so their first-frame thumbnail looks like a flat placeholder (QA iteration 10). qlmanage can't seek; an optional `server/thumbs.py` backend using AVAssetImageGenerator (`swiftc` is present at /usr/bin/swiftc) could grab a frame at ~5-8% of duration, keeping qlmanage as the zero-dependency fallback
+- [ ] Up-next duration badges only appear after a video has been played once (duration is unknown until probed). Probe durations server-side (AVFoundation via swift, or ffprobe if installed) and ship them in the manifest to light up every badge
+- [x] ◐ theme-button stub removed in iteration 13 cleanup (it was toast-only). A future real light theme needs new `[data-theme="light"]` rules in style.css + a toggle again (see the light-theme/contrast items above)
 
 ## Ops
 - [x] `git init` + first commit (done — branch `main`; `library/` + generated manifest gitignored)
