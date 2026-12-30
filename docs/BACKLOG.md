@@ -31,6 +31,7 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 
 ## Ops
 - [x] `git init` + first commit (done — branch `main`; `library/` + generated manifest gitignored)
+- [ ] AWS deployment per `docs/AWS-ARCHITECTURE.md` — Pattern 1 (Lightsail "One Box", ~$20/mo flat) first, then evolve into Pattern 2 (serverless S3+CloudFront+Lambda, ~$1–20/mo). Includes the 3 code fixes: ffmpeg thumbnail backend in `server/thumbs.py`, token-guard `POST /api/rescan`, run behind Caddy on 127.0.0.1. Diagrams in `docs/diagrams/`
 - [ ] Launchd/shortcut helper to start the server on login (optional)
 - [ ] Manifest diff tool: catalog `localPath` expectations vs actual files → "missing downloads" report
 - [ ] Automation: monthly reminder task to re-run SOURCES watchlist checks

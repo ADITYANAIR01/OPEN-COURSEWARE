@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="720" viewBox="0 0 1240 720" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff9900"/>
+    </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#101722"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1240" height="720" fill="url(#bg)"/>
+
+  <!-- Title -->
+  <text x="620" y="42" text-anchor="middle" fill="#e6edf3" font-size="24" font-weight="700">Pattern 1 — "One Box" · AWS Lightsail · ~$20/mo flat</text>
+  <text x="620" y="66" text-anchor="middle" fill="#8b949e" font-size="13">Simplest fully-functional deployment — runs exactly like your Mac setup. No VPC · no metered egress · no rewrites.</text>
+
+  <!-- User -->
+  <rect x="40" y="300" width="150" height="110" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="115" y="345" text-anchor="middle" fill="#e6edf3" font-size="15" font-weight="600">👤 Viewer</text>
+  <text x="115" y="368" text-anchor="middle" fill="#8b949e" font-size="12">any browser</text>
+  <text x="115" y="386" text-anchor="middle" fill="#8b949e" font-size="12">localStorage progress</text>
+
+  <!-- DNS / static IP -->
+  <rect x="350" y="96" width="300" height="64" rx="10" fill="#161b22" stroke="#8c4fff" stroke-width="1.5"/>
+  <text x="500" y="122" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">🌐 Lightsail Static IP + DNS</text>
+  <text x="500" y="142" text-anchor="middle" fill="#8b949e" font-size="11">A-record → yourdomain.com (free while attached)</text>
+
+  <!-- Lightsail instance big box -->
+  <rect x="340" y="200" width="620" height="400" rx="14" fill="#11161d" stroke="#ff9900" stroke-width="2"/>
+  <text x="360" y="230" fill="#ff9900" font-size="16" font-weight="700">☁ AWS Lightsail Instance — 2 GB RAM · 60 GB SSD · Ubuntu 24.04</text>
+  <text x="360" y="250" fill="#8b949e" font-size="11">one flat monthly price · 3 TB transfer included · us-east-1</text>
+  <!-- DNS connector drawn after the instance box so its arrowhead sits visibly on the border -->
+  <line x1="500" y1="160" x2="500" y2="200.5" stroke="#8c4fff" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+  <!-- Caddy -->
+  <rect x="370" y="272" width="250" height="86" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <!-- HTTPS arrow drawn after Caddy so it lands visibly on its left edge (collinear with the Caddy→serve.py proxy flow) -->
+  <line x1="190" y1="315" x2="372" y2="315" stroke="#8b949e" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="260" y="302" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="600">HTTPS :443</text>
+  <text x="260" y="337" text-anchor="middle" fill="#8b949e" font-size="11">(Let's Encrypt, auto)</text>
+  <text x="495" y="300" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">Caddy reverse proxy</text>
+  <text x="495" y="320" text-anchor="middle" fill="#8b949e" font-size="11">:443 TLS termination</text>
+  <text x="495" y="338" text-anchor="middle" fill="#8b949e" font-size="11">auto HTTPS · access logs</text>
+  <line x1="620" y1="315" x2="672" y2="315" stroke="#ff9900" stroke-width="2" marker-end="url(#arrO)"/>
+  <text x="644" y="304" text-anchor="middle" fill="#8b949e" font-size="10">proxy</text>
+
+  <!-- serve.py -->
+  <rect x="672" y="272" width="256" height="86" rx="10" fill="#1c1608" stroke="#ff9900" stroke-width="1.5"/>
+  <text x="800" y="298" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">server/serve.py</text>
+  <text x="800" y="317" text-anchor="middle" fill="#8b949e" font-size="11">:8765 · systemd (Restart=always)</text>
+  <text x="800" y="335" text-anchor="middle" fill="#8b949e" font-size="11">/api/* · /media/* (Range 206) · /thumb/*</text>
+
+  <!-- Filesystem box -->
+  <rect x="370" y="386" width="558" height="192" rx="10" fill="#0f1a12" stroke="#569a31" stroke-width="1.5"/>
+  <text x="390" y="412" fill="#569a31" font-size="13" font-weight="700">📁 Local filesystem — /srv/ocw/</text>
+
+  <rect x="390" y="426" width="250" height="60" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="515" y="450" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">library/ — 7.1 GB</text>
+  <text x="515" y="470" text-anchor="middle" fill="#8b949e" font-size="11">6,642 files · 234 mp4 · streamed w/ Range</text>
+
+  <rect x="660" y="426" width="250" height="60" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="785" y="450" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">catalog.json + manifest.json</text>
+  <text x="785" y="470" text-anchor="middle" fill="#8b949e" font-size="11">12 topics · 61 resources · 2.1 MB index</text>
+
+  <rect x="390" y="498" width="250" height="60" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="515" y="522" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">data/thumbs/ — ~33 MB</text>
+  <text x="515" y="542" text-anchor="middle" fill="#8b949e" font-size="11">pre-generated (ffmpeg on Mac or Linux)</text>
+
+  <rect x="660" y="498" width="250" height="60" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="785" y="522" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">web/ — 112 KB SPA</text>
+  <text x="785" y="542" text-anchor="middle" fill="#8b949e" font-size="11">vanilla ES modules · hash router · no build</text>
+
+  <!-- serve.py to filesystem -->
+  <line x1="800" y1="358" x2="800" y2="384" stroke="#569a31" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="836" y="376" text-anchor="middle" fill="#8b949e" font-size="10">reads</text>
+
+  <!-- Ops side -->
+  <rect x="1000" y="240" width="200" height="80" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="1100" y="268" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="600">📸 Weekly snapshots</text>
+  <text x="1100" y="288" text-anchor="middle" fill="#8b949e" font-size="11">Lightsail auto-backup</text>
+  <text x="1100" y="304" text-anchor="middle" fill="#8b949e" font-size="11">(restore = manual)</text>
+
+  <rect x="1000" y="340" width="200" height="80" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="1100" y="368" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="600">🔔 Billing alarm</text>
+  <text x="1100" y="388" text-anchor="middle" fill="#8b949e" font-size="11">CloudWatch $25 cap</text>
+  <text x="1100" y="404" text-anchor="middle" fill="#8b949e" font-size="11">flat bill ≈ $20/mo</text>
+
+  <rect x="1000" y="440" width="200" height="80" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="1100" y="468" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="600">🛠 Upload path</text>
+  <text x="1100" y="488" text-anchor="middle" fill="#8b949e" font-size="11">rsync library/ (7.1 GB,</text>
+  <text x="1100" y="504" text-anchor="middle" fill="#8b949e" font-size="11">resumable) from your Mac</text>
+  <line x1="1000" y1="480" x2="930" y2="480" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+  <!-- Code changes banner -->
+  <rect x="40" y="628" width="1160" height="64" rx="10" fill="#1c1210" stroke="#d29922" stroke-width="1.5"/>
+  <text x="60" y="654" fill="#d29922" font-size="13" font-weight="700">⚠ 3 small code changes before deploy:</text>
+  <text x="60" y="676" fill="#e6edf3" font-size="12">① thumbs.py: qlmanage → ffmpeg (or ship pre-generated thumbs)   ② guard/disable unauthenticated POST /api/rescan   ③ run behind Caddy on 127.0.0.1:8765</text>
+
+  <!-- Limitations footer -->
+  <text x="40" y="612" fill="#6e7681" font-size="11">Trade-offs accepted: no HA · no CDN (single region) · localStorage-only progress · 60 GB SSD ceiling · rescan/thumbs share CPU with serving</text>
+</svg>

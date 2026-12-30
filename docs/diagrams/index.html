@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCourseware Hub — AWS Architecture Patterns</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0d1117; color: #e6edf3; font-family: 'Segoe UI', system-ui, sans-serif; }
+  header { padding: 28px 32px 8px; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  p.sub { margin: 0; color: #8b949e; font-size: 14px; }
+  nav { padding: 12px 32px; display: flex; gap: 12px; }
+  nav a { color: #58a6ff; text-decoration: none; font-size: 14px; border: 1px solid #30363d; padding: 6px 14px; border-radius: 8px; }
+  nav a:hover { border-color: #58a6ff; }
+  section { padding: 8px 32px 32px; }
+  h2 { font-size: 17px; margin: 18px 0 10px; }
+  .frame { border: 1px solid #30363d; border-radius: 12px; overflow: auto; background: #0d1117; }
+  img, object { display: block; max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 OpenCourseware Hub — AWS Architecture Patterns</h1>
+  <p class="sub">Pattern 1: one cheap box (Lightsail, ~$20/mo flat) · Pattern 2: proper serverless cloud (S3 + CloudFront + Lambda, ~$1–20/mo metered). Full plan in <code>docs/AWS-ARCHITECTURE.md</code>.</p>
+</header>
+<nav>
+  <a href="#p1">Pattern 1 ↓</a>
+  <a href="#p2">Pattern 2 ↓</a>
+  <a href="../AWS-ARCHITECTURE.md">📄 Architecture doc</a>
+</nav>
+<section id="p1">
+  <h2>Pattern 1 — "One Box" (Simple &amp; Cheap, fully functional)</h2>
+  <div class="frame"><object type="image/svg+xml" data="pattern-1-lightsail.svg" width="1240" height="720">pattern-1-lightsail.svg</object></div>
+</section>
+<section id="p2">
+  <h2>Pattern 2 — "Proper Cloud" (Serverless, mildly complicated, portfolio-grade)</h2>
+  <div class="frame"><object type="image/svg+xml" data="pattern-2-serverless.svg" width="1240" height="880">pattern-2-serverless.svg</object></div>
+</section>
+</body>
+</html>

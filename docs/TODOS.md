@@ -100,4 +100,4 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] All Prism downloads finished; manifest reflects library; extraction run (6635 files)
 - [x] Full click-through of every topic in the hub (QA subagent — all views + interactions)
 - [x] Coverage check: every syllabus topic/subtopic has ≥1 resource (0 gaps)
-- [ ] Final report to user (what's local, what's online, how to use)
+- [x] Final report to user (what's local, what's online, how to use) — delivered 2026-12-30, together with the AWS deployment plan (`docs/AWS-ARCHITECTURE.md` + `docs/diagrams/`)

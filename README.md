@@ -37,7 +37,7 @@ Open **http://127.0.0.1:8765** — that's the whole setup.
 | `server/thumbs.py` | Video thumbnail extraction (macOS Quick Look first frames → `data/thumbs/`) |
 | `web/` | The hub web app (design system + SPA views + player) |
 | `scripts/` | `refresh.sh` (re-scan), `extract.sh` (unzip course packages), `thumbs.sh` (video thumbnails) |
-| `docs/` | SOURCES (provider registry), ARCHITECTURE, CHANGELOG, BACKLOG, TODOS |
+| `docs/` | SOURCES (provider registry), ARCHITECTURE, **AWS-ARCHITECTURE** (2 deployment patterns + `diagrams/`), CHANGELOG, BACKLOG, TODOS |
 
 ## Coverage strategy
 
@@ -74,4 +74,9 @@ progress: back up with **⬇ Export progress** and restore anywhere with **⬆ I
 4. **Latest first** — 2024–2026 editions preferred (CS50x 2026, MS Learn 2026, Tableau 2027 course); classics kept when clearly best.
 5. **Seamless mixing** — local files play in-app; online content embedded with honest badges.
 
-See `docs/` for the provider registry, architecture, changelog and backlog.
+See `docs/` for the provider registry, architecture, changelog, backlog — and the
+**AWS deployment plan** (`docs/AWS-ARCHITECTURE.md` + visual diagrams in `docs/diagrams/`):
+**Pattern 1 "One Box"** ≈ **$20/mo flat** (Lightsail, 3 TB transfer included, near-zero ops) ·
+**Pattern 2 "Proper Cloud"** ≈ **$1–20/mo metered** (serverless S3 + CloudFront + Lambda;
+~$1–3/mo at low traffic, egress-driven at scale). Recommendation: Pattern 1 first, evolve
+into Pattern 2 — the migration is an upload, not a rewrite.

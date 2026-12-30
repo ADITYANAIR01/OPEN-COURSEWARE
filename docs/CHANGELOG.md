@@ -4,6 +4,26 @@ All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
 ## Improvement loop — 2026-12-30
 
+### Iteration 14 — AWS deployment architecture plan (docs + diagrams)
+- Researched two fully-functional AWS deployment patterns for the hub, with verified
+  Dec-2026 us-east-1 pricing → **`docs/AWS-ARCHITECTURE.md`**.
+- **Pattern 1 "One Box" (simple & cheap):** Lightsail 2 GB bundle (~$20/mo flat, 3 TB
+  transfer included) running Caddy (auto-TLS) → systemd `serve.py` on 127.0.0.1:8765.
+  EC2 rejected (egress + IPv4 fees); S3-hybrid rejected for this pattern (would force a
+  server rewrite). 13-step deployment outline; 3 small code fixes: ffmpeg thumbnail
+  backend (qlmanage is macOS-only), guard/disable unauthenticated `POST /api/rescan`,
+  bind behind Caddy.
+- **Pattern 2 "Proper Cloud" (mildly complicated, portfolio-grade):** fully serverless —
+  S3 + CloudFront (Origin Access Control) for web/media/thumbs as build artifacts;
+  API Gateway HTTP API + Lambda + DynamoDB + Cognito **only** for progress sync (solves
+  the localStorage-only limitation); CDK (TypeScript) IaC; GitHub Actions OIDC CI/CD;
+  ~$1–20/mo metered at ~100 users/day; 5-phase roadmap. No VPC/ECS/ALB/RDS (cost-justified).
+- **Recommendation:** Pattern 1 first → evolve into Pattern 2; migration is an upload,
+  not a rewrite (app is already CDN-friendly: origin-relative URLs, hash routing,
+  Range-correct media).
+- Visual diagrams: `docs/diagrams/pattern-1-lightsail.svg` +
+  `pattern-2-serverless.svg`, side-by-side viewer `docs/diagrams/index.html`.
+
 ### Iteration 13 — Dead-code & junk cleanup (pre-commit audit)
 - Full audit before the first push: every module export cross-referenced against imports,
   every CSS class cross-referenced against HTML/JS usage (167 classes scanned), file/folder
