@@ -26,35 +26,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # TEMP DEBUG (run #2) — prints the real OIDC claims + signing-chain
-      # thumbprints so the trust policy / provider list can be fixed exactly.
-      - name: Debug OIDC token + thumbprints
-        run: |
-          set -e
-          RESP=$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
-          export OIDC_TOKEN=$(echo "$RESP" | python3 -c "import json,sys; print(json.load(sys.stdin)['value'])")
-          python3 - <<'PYEOF'
-          import base64, json, os, hashlib, urllib.request
-          tok = os.environ['OIDC_TOKEN']
-          h, p, _ = tok.split('.')
-          def dec(seg):
-              seg += '=' * (-len(seg) % 4)
-              return json.loads(base64.urlsafe_b64decode(seg))
-          hdr, claims = dec(h), dec(p)
-          print("== JWT header kid:", hdr.get('kid'))
-          for k in ('iss', 'aud', 'sub', 'ref', 'repository', 'event_name'):
-              print(f"claim {k} = {claims.get(k)}")
-          jwks = json.load(urllib.request.urlopen('https://token.actions.githubusercontent.com/.well-known/jwks'))
-          for k in jwks['keys']:
-              if k.get('kid') == hdr.get('kid'):
-                  print("== signing key x5c chain sha1 thumbprints:")
-                  for i, c in enumerate(k.get('x5c', [])):
-                      print(f"   x5c[{i}]: {hashlib.sha1(base64.b64decode(c)).hexdigest()}")
-                  break
-          else:
-              print("!! signing kid not found in JWKS")
-          PYEOF
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
