@@ -31,7 +31,7 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 
 ## Ops
 - [x] `git init` + first commit (done — branch `main`; `library/` + generated manifest gitignored)
-- [ ] AWS deployment per `docs/AWS-ARCHITECTURE.md` — Pattern 1 (Lightsail "One Box", ~$20/mo flat) first, then evolve into Pattern 2 (serverless S3+CloudFront+Lambda, ~$1–20/mo). Includes the 3 code fixes: ffmpeg thumbnail backend in `server/thumbs.py`, token-guard `POST /api/rescan`, run behind Caddy on 127.0.0.1. Diagrams in `docs/diagrams/`
+- [ ] **AWS Pattern 2 deployment (CHOSEN Dec 2026)** per `docs/AWS-ARCHITECTURE.md` + `docs/AWS-RE-EVALUATION.md` — serverless S3+CloudFront+Lambda, ≈$1/mo. Phases: ① static+media (CDK stack, OAC buckets, 2 dists, ACM, R53) → ② CI/CD+IaC (GitHub Actions OIDC) → ③ Cognito+DynamoDB progress sync (extract merge logic as pure unit-tested TS first) → ④ guardrails ($25 budget, alarms, reserved-concurrency cap) → ⑤ HLS stretch. Frontend fixes: `/api/*` path-based routing → API GW origin; `api.js` URL builders → CloudFront domain. Keep ffmpeg thumbnail path in `server/thumbs.py` working for CI-time thumb generation. (Pattern 1 Lightsail $12/mo remains the fallback staging box.)
 - [ ] Launchd/shortcut helper to start the server on login (optional)
 - [ ] Manifest diff tool: catalog `localPath` expectations vs actual files → "missing downloads" report
 - [ ] Automation: monthly reminder task to re-run SOURCES watchlist checks

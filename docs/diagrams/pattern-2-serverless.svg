@@ -17,7 +17,7 @@
   <rect width="1240" height="880" fill="url(#bg)"/>
 
   <!-- Title -->
-  <text x="620" y="42" text-anchor="middle" fill="#e6edf3" font-size="24" font-weight="700">Pattern 2 — "Proper Cloud" · Serverless · ~$1–20/mo metered</text>
+  <text x="620" y="42" text-anchor="middle" fill="#e6edf3" font-size="24" font-weight="700">Pattern 2 — "Proper Cloud" · Serverless · ≈ $1/mo (egress free ≤1 TB)</text>
   <text x="620" y="66" text-anchor="middle" fill="#8b949e" font-size="13">Reads = static S3 behind CloudFront (zero compute) · Writes = API GW → Lambda → DynamoDB · IaC = CDK · CI/CD = GitHub Actions (OIDC) · No VPC / ECS / ALB / RDS</text>
 
   <!-- User -->
@@ -69,7 +69,7 @@
   <text x="695" y="446" text-anchor="middle" fill="#8b949e" font-size="11">thumbs/ (~33 MB, pre-generated)</text>
   <text x="695" y="464" text-anchor="middle" fill="#8b949e" font-size="11">S3 serves Range natively → seeking</text>
   <text x="695" y="482" text-anchor="middle" fill="#8b949e" font-size="11">works with zero player changes</text>
-  <text x="695" y="504" text-anchor="middle" fill="#8b949e" font-size="11">versioning + Standard-IA lifecycle</text>
+  <text x="695" y="504" text-anchor="middle" fill="#8b949e" font-size="11">versioning · Standard storage class</text>
   <line x1="490" y1="480" x2="558" y2="466" stroke="#569a31" stroke-width="2" marker-end="url(#arr)"/>
   <text x="524" y="462" text-anchor="middle" fill="#8b949e" font-size="10">OAC</text>
 
@@ -101,7 +101,7 @@
   <!-- Cognito -->
   <rect x="330" y="596" width="180" height="76" rx="10" fill="#241014" stroke="#dd344c" stroke-width="1.5"/>
   <text x="420" y="622" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="600">🔐 Cognito User Pool</text>
-  <text x="420" y="642" text-anchor="middle" fill="#8b949e" font-size="11">JWT · free ≤50K MAU</text>
+  <text x="420" y="642" text-anchor="middle" fill="#8b949e" font-size="11">JWT · free ≤10K MAU</text>
   <text x="420" y="658" text-anchor="middle" fill="#8b949e" font-size="11">anonymous/local fallback</text>
   <line x1="510" y1="634" x2="558" y2="634" stroke="#dd344c" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrR)"/>
   <line x1="420" y1="570" x2="420" y2="594" stroke="#dd344c" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrR)"/>
@@ -128,7 +128,7 @@
   <text x="436" y="790" text-anchor="middle" fill="#8b949e" font-size="10">dev/prod stacks via stage param</text>
 
   <rect x="566" y="756" width="240" height="42" rx="8" fill="#161b22" stroke="#30363d"/>
-  <text x="686" y="774" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">CloudWatch alarms + $10 budget</text>
+  <text x="686" y="774" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">CloudWatch alarms + $25 budget</text>
   <text x="686" y="790" text-anchor="middle" fill="#8b949e" font-size="10">5xx rate · Lambda errors · CF 4xx</text>
 
   <rect x="826" y="756" width="350" height="42" rx="8" fill="#161b22" stroke="#30363d"/>
@@ -140,6 +140,6 @@
   <text x="782" y="706" fill="#8b949e" font-size="10">CDK deploys static content ↑</text>
 
   <!-- Cost footer -->
-  <text x="620" y="846" text-anchor="middle" fill="#6e7681" font-size="12">Cost @ ~100 users/day (150–300 GB egress): CloudFront $0–15 (1 TB free tier) · S3 ~$0.20 · API GW+Lambda ~$0.15 · Cognito/ACM/R53/CloudWatch ~$1–3  →  ≈ $1–20/mo</text>
+  <text x="620" y="846" text-anchor="middle" fill="#6e7681" font-size="12">Cost @ ~100 users/day (300 GB egress): CloudFront $0 (1 TB always-free) · S3 ~$0.20 · API GW+Lambda ~$0.10 · DynamoDB ~$0 · R53 $0.50 · ACM/CloudWatch $0  →  ≈ $1/mo</text>
   <text x="620" y="866" text-anchor="middle" fill="#6e7681" font-size="11">Phases: ① static+media (~$0) → ② CI/CD+IaC → ③ Cognito+DynamoDB sync → ④ observability → ⑤ HLS stretch</text>
 </svg>

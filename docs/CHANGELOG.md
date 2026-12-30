@@ -4,6 +4,39 @@ All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
 ## Improvement loop — 2026-12-30
 
+### Iteration 15 — Pattern 2 chosen + full AWS architecture re-evaluation
+- User selected **Pattern 2 ("Proper Cloud")** as the deployment target. Before building,
+  every decision was re-evaluated: 3 parallel research subagents (NVIDIA-2 Nemotron Super
+  VL, NVIDIA Nemotron Super VL, NVIDIA-2 Qwen4 35B-A3B) re-verified Dec-2026 pricing
+  against live AWS pages; headline corrections independently spot-checked against the
+  official pricing pages. Output: **`docs/AWS-RE-EVALUATION.md`** (15-decision verdict
+  table, corrected cost model, platform alternatives, risk register, sources).
+- **Cost corrections:** Pattern 2 ≈ **$1/mo** (not $1–20) — CloudFront's 1 TB + 10M
+  requests/mo is a *perpetual* always-free tier, so 300 GB/mo egress is $0 even after
+  credits expire; Lightsail = **$12/mo** (not ~$20); Cognito free tier = **10K MAU**
+  (not 50K; non-expiring, Lite/Essentials; Identity Pools free). User's $120+ credits
+  cover ~10 years at ≈$1/mo.
+- **KEEP verdicts (verified):** serverless platform — Amplify rejected ($20–45/mo at
+  300 GB; Basic stops serving at 100 GB), App Runner rejected (**closed to new customers
+  Apr 30, 2026**), Fargate+ALB rejected (~$50/mo floor); 2 CloudFront distributions
+  (no per-distribution fee; independent cache semantics); direct MP4 + Range (CloudFront
+  caches 206s per-range); OAC (+ new SourceArn bucket-policy recipe — OAC alone doesn't
+  lock the bucket); API GW HTTP API — **Function URLs rejected: no JWT authorizer**
+  (only AWS_IAM/NONE); Lambda arm64, no provisioned concurrency; DynamoDB on-demand with
+  refined merge spec (per-entry LWW, server-time tiebreak, tombstones, 10 KB cap);
+  CDK-TS (rationale corrected — constructs, not "same language as frontend"); GitHub
+  Actions OIDC; 5-phase plan + tweak (pure unit-tested TS merge function in Phase 1/2).
+- **REVERSED/UPDATED:** Standard-IA lifecycle **dropped** (net-negative at 7.1 GB —
+  128 KB min-object charge penalizes the thumbnail fleet); $10 → **$25 budget** + Cost
+  Anomaly Detection (both free); guardrail set expanded (reserved-concurrency cost
+  ceiling, stage throttle, in-Lambda Zod validation, CORS lock, S3 GetRequests alarm);
+  CloudFront **flat-rate plan trap** documented (Free = 100 GB/distro < 300 GB target —
+  stay pay-as-you-go); **API Portal trap** flagged ($40/mo min); new build gaps: `/api/*`
+  path-based routing to the API GW origin, OAC=REST origins (hash routing already
+  sidesteps ErrorDocument), DynamoDB free-tier wording (WCU/RCU free = provisioned only).
+- Patched `docs/AWS-ARCHITECTURE.md` (banner + all stale numbers), both SVG diagrams
+  ($12/mo, ≈$1/mo, 10K MAU, $25 budget, Standard class) + viewer, README costs.
+
 ### Iteration 14 — AWS deployment architecture plan (docs + diagrams)
 - Researched two fully-functional AWS deployment patterns for the hub, with verified
   Dec-2026 us-east-1 pricing → **`docs/AWS-ARCHITECTURE.md`**.
