@@ -20,15 +20,21 @@ async function getJSON(url, opts = {}, tries = 3) {
   throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
 
+// Dual-mode endpoints: /catalog.json + /manifest.json work BOTH locally (serve.py
+// alias routes) and in the cloud build (S3+CloudFront artifacts of the same names —
+// catalog/catalog.json and data/manifest.json ship to the web-dist bucket root at
+// deploy time). /media/* and /thumb/* are already identical in both modes.
 export const api = {
   health: () => getJSON("/api/health"),
-  catalog: () => getJSON("/api/catalog"),
-  manifest: (fresh = false) => getJSON("/api/manifest" + (fresh ? "?fresh=1" : "")),
-  rescan: () => getJSON("/api/rescan", { method: "POST" }),
+  catalog: () => getJSON("/catalog.json"),
+  manifest: (fresh = false) => getJSON("/manifest.json" + (fresh ? "?fresh=1" : "")),
+  rescan: () => getJSON("/api/rescan", { method: "POST" }), // local mode only
 };
 
 export const mediaUrl = (p) => "/media/" + String(p).split("/").map(encodeURIComponent).join("/");
-export const thumbUrl = (p) => "/thumb/" + String(p).split("/").map(encodeURIComponent).join("/");
+// .png suffix = cloud-build parity: S3 mirrors data/thumbs/ 1:1 under thumb/, so
+// /thumb/<rel>.png hits the exact object key. serve.py strips the suffix locally.
+export const thumbUrl = (p) => "/thumb/" + String(p).split("/").map(encodeURIComponent).join("/") + ".png";
 
 export const ytEmbed = (e) =>
   e.kind === "video"

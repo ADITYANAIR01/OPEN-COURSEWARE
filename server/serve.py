@@ -54,9 +54,11 @@ class Handler(BaseHTTPRequestHandler):
             path = "/index.html"
         if path == "/api/health":
             return self._json({"ok": True, "service": "opencourseware-hub", "version": "0.1.0"})
-        if path == "/api/catalog":
+        if path == "/api/catalog" or path == "/catalog.json":
             return self._json_file(CATALOG)
-        if path == "/api/manifest":
+        if path == "/api/manifest" or path == "/manifest.json":
+            # /catalog.json + /manifest.json are dual-mode aliases: the cloud
+            # build ships these exact paths as S3 artifacts (see web/assets/js/api.js).
             fresh = "fresh" in urllib.parse.parse_qs(u.query)
             return self._json_manifest(fresh)
         if path.startswith("/media/"):
@@ -164,8 +166,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def _thumb(self, rel: str):
         """Real thumbnail for a library video: a Quick-Look-extracted first frame,
-        cached as PNG under data/thumbs/. No AI, no image input — deterministic.
-        404 means 'no thumbnail'; the UI keeps its procedural gradient fallback."""
+        cached as PNG under data/thumbs/<rel>.png. No AI, no image input —
+        deterministic. 404 means 'no thumbnail'; the UI keeps its procedural
+        gradient fallback.
+
+        Cloud-build parity: the frontend requests /thumb/<rel>.png (the S3 bucket
+        mirrors data/thumbs/ 1:1 under the thumb/ prefix, so keys match request
+        paths exactly). The trailing .png is stripped here so the library lookup
+        and the thumbs cache path resolve identically to before."""
+        if rel.endswith(".png"):
+            rel = rel[:-4]
         f = self._safe(LIB, rel)
         if f is None:
             return self._text(404, "Not found in library/")

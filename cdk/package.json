@@ -1,0 +1,26 @@
+{
+  "name": "ocw-hub-infra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AWS CDK infrastructure for OpenCourseware Hub (Pattern 2 — serverless, opencourseware.adityanair.tech)",
+  "bin": {
+    "ocw-hub": "bin/ocw-hub.js"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "synth": "cdk synth",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy --require-approval never",
+    "destroy": "cdk destroy --force"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "aws-cdk": "^2.1153.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.280.1",
+    "constructs": "^10.4.0"
+  }
+}

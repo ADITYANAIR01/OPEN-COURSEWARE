@@ -1,0 +1,17 @@
+{
+  "app": "npx tsx bin/ocw-hub.ts",
+  "watch": {
+    "include": ["**"],
+    "exclude": [
+      "node_modules",
+      "cdk.out"
+    ]
+  },
+  "context": {
+    "@aws-cdk/aws-signer:signingProfileNamePassedToCfn": true,
+    "@aws-cdk/core:target-partitions": ["aws"],
+    "account": "121490076448",
+    "region": "us-east-1",
+    "domainName": "opencourseware.adityanair.tech"
+  }
+}

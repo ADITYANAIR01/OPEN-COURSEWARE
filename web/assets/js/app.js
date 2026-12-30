@@ -182,6 +182,11 @@ function bind() {
   });
   $("#surpriseBtn")?.addEventListener("click", surpriseMe);
   $("#rescanBtn")?.addEventListener("click", rescan);
+  // Cloud build (S3 + CloudFront static): no server to rescan — the manifest is a
+  // build artifact regenerated + invalidated at deploy time, so hide the button.
+  if (!["localhost", "127.0.0.1", "[::1]", ""].includes(location.hostname)) {
+    $("#rescanBtn")?.remove();
+  }
   $("#exportBtn")?.addEventListener("click", exportProgress);
   deviceBadgeEl?.addEventListener("click", () => {
     const n = prompt("Name this device profile (shown in the footer).\nLeave empty to use the auto-detected name:", deviceName());
