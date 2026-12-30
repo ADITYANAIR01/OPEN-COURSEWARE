@@ -2,8 +2,9 @@
 # fetch and docs/SOURCES.md lists the channels. Too large to version (7+ GB).
 library/
 
-# Generated manifest index (built by server/scan.py — never hand-edited)
-data/manifest.json
+# data/manifest.json is COMMITTED deliberately: the GitHub Actions workflow deploys
+# it as a build artifact (the 7.1 GB library/ isn't in the repo, so CI can't re-scan).
+# Regenerate locally with scripts/refresh.sh after library changes, then commit.
 
 # Generated video thumbnails (built by server/thumbs.py via qlmanage — regenerable)
 data/thumbs/

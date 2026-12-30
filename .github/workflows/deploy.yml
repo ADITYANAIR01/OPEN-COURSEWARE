@@ -1,0 +1,63 @@
+name: deploy
+
+# Phase 2 — CI/CD: on every push to main, deploy infra (CDK) + static content (S3)
+# and invalidate the CloudFront cache. Auth is GitHub OIDC (no static keys);
+# the role trust is pinned to this repo's main branch only.
+#
+# NOT handled here (by design — the 7.1 GB library lives only on the maintainer's
+# machine): library media + thumbnails sync via scripts/deploy-cloud.sh locally.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # OIDC — exchange the GitHub token for AWS credentials
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cdk/package-lock.json
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::121490076448:role/ocw-github-actions-deploy
+          aws-region: us-east-1
+
+      - name: Infra (CDK — cert + hub stacks)
+        working-directory: cdk
+        run: |
+          npm ci
+          npx cdk deploy --all --require-approval never
+
+      - name: Static content (web app + build artifacts)
+        run: |
+          aws s3 sync web/ s3://adityanair-ocw-web/ --delete \
+            --exclude ".DS_Store" \
+            --cache-control "public, max-age=86400"
+          aws s3 cp catalog/catalog.json s3://adityanair-ocw-web/catalog.json \
+            --content-type "application/json" --cache-control "public, max-age=300"
+          aws s3 cp data/manifest.json s3://adityanair-ocw-web/manifest.json \
+            --content-type "application/json" --cache-control "public, max-age=300"
+
+      - name: CloudFront invalidation
+        run: |
+          DIST=$(aws cloudfront list-distributions --region us-east-1 \
+            --query "DistributionList.Items[?contains(Aliases.Items, 'opencourseware.adityanair.tech')].Id" \
+            --output text)
+          echo "distribution: $DIST"
+          aws cloudfront create-invalidation --region us-east-1 \
+            --distribution-id "$DIST" --paths "/*"
