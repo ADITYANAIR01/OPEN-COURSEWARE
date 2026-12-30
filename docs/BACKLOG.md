@@ -25,13 +25,23 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 - [ ] Sandbox mirrored-HTML doc iframes so OCW tracking scripts don't fire in-page (QA #11)
 - [ ] UI polish bundle: clear/blur sidebar search on route change · stop sidebar topic-label truncation · mobile-drawer scrim/close affordance (QA #10)
 - [ ] Contrast pass: light `--text-faint`/`--offline` and dark `--text-faint` sit near/below WCAG AA for small text (QA #9; extends the light-theme item above)
-- [ ] Thumbnails from a few seconds in, not t=0: a few MIT lectures open on a solid red copyright slate, so their first-frame thumbnail looks like a flat placeholder (QA iteration 10). qlmanage can't seek; an optional `server/thumbs.py` backend using AVAssetImageGenerator (`swiftc` is present at /usr/bin/swiftc) could grab a frame at ~5-8% of duration, keeping qlmanage as the zero-dependency fallback
+- [ ] Cloud-build polish: `index.html` no-JS fallback still says "run serve.py on 127.0.0.1:8765" — should point at the live URL (or be build-mode conditional) when served from S3/CloudFront
+- [ ] Thumbnails from a few seconds in, not t=0: a few MIT lectures open on a solid red copyright slate, so their first-frame thumbnail looks like a flat placeholder (QA iteration 10). qlmanage can't seek; an optional `server/thumbs.py` backend using AVAssetImageGenerator (`swiftc` is present at /usr/bin/swiftc) could grab a frame at ~5-8% of duration, keeping qlmanage as the zero-dependency fallback. **Prod QA (iteration 16) sharpened this:** 15.071 session thumbs are byte-identical locally (md5-verified) — 208 thumbs in the foundations topic collapse to 4 unique images because every session shares its t=0 frame; 6.100L is fine (21/26 unique)
+- [ ] Progress-pill label clarity: "My progress 1/0" is in-progress/completed — correct math but reads like a broken fraction; clarify wording or use icons (prod QA iteration 16)
+- [ ] Doc view: hashed OCW PDF filenames shown raw in titles/breadcrumbs ("0dd65f… Cks6Wn29TLg"); extend `dispName()` cleanup or prefer catalog titles when available (prod QA iteration 16)
+- [ ] Pill nav overflows the right edge on desktop and 390px mobile (scrollable but poor discoverability); add a scroll affordance/fade or wrap (prod QA iteration 16)
 - [ ] Up-next duration badges only appear after a video has been played once (duration is unknown until probed). Probe durations server-side (AVFoundation via swift, or ffprobe if installed) and ship them in the manifest to light up every badge
 - [x] ◐ theme-button stub removed in iteration 13 cleanup (it was toast-only). A future real light theme needs new `[data-theme="light"]` rules in style.css + a toggle again (see the light-theme/contrast items above)
 
 ## Ops
 - [x] `git init` + first commit (done — branch `main`; `library/` + generated manifest gitignored)
-- [ ] **AWS Pattern 2 deployment (CHOSEN Dec 2026)** per `docs/AWS-ARCHITECTURE.md` + `docs/AWS-RE-EVALUATION.md` — serverless S3+CloudFront+Lambda, ≈$1/mo. Phases: ① static+media (CDK stack, OAC buckets, 2 dists, ACM, R53) → ② CI/CD+IaC (GitHub Actions OIDC) → ③ Cognito+DynamoDB progress sync (extract merge logic as pure unit-tested TS first) → ④ guardrails ($25 budget, alarms, reserved-concurrency cap) → ⑤ HLS stretch. Frontend fixes: `/api/*` path-based routing → API GW origin; `api.js` URL builders → CloudFront domain. Keep ffmpeg thumbnail path in `server/thumbs.py` working for CI-time thumb generation. (Pattern 1 Lightsail $12/mo remains the fallback staging box.)
+- [~] **AWS Pattern 2 deployment (CHOSEN Dec 2026)** per `docs/AWS-ARCHITECTURE.md` + `docs/AWS-RE-EVALUATION.md` — serverless S3+CloudFront+Lambda, ≈$1/mo.
+  - [x] ① static+media: CDK stacks deployed — ACM cert ISSUED, alias live at `opencourseware.adityanair.tech`, OAC-locked web + library buckets, `media/*`/`thumb/*` origins (Range → 206 verified); library 6,642 objects / 7.57 GB + 234 thumbs synced via `scripts/deploy-cloud.sh`
+  - [x] ② CI/CD+IaC: GitHub Actions OIDC workflow **green (run #3)** after trust-policy fix — GitHub's `sub` claim carries unique-ID suffixes (`repo:OWNER@123/REPO@456:ref:refs/heads/main`); policy now accepts suffixed + bare forms pinned to this repo's main. Every push → CDK deploy + S3 sync (web, catalog, manifest) + CloudFront invalidation
+  - [ ] ③ Cognito+DynamoDB progress sync (extract merge logic as pure unit-tested TS first)
+  - [ ] ④ guardrails ($25 budget, alarms, reserved-concurrency cap)
+  - [ ] ⑤ HLS stretch
+  - [ ] Frontend fixes: `/api/*` path-based routing → API GW origin; `api.js` URL builders → CloudFront domain. Keep ffmpeg thumbnail path in `server/thumbs.py` working for CI-time thumb generation. (Pattern 1 Lightsail $12/mo remains the fallback staging box.)
 - [ ] Launchd/shortcut helper to start the server on login (optional)
 - [ ] Manifest diff tool: catalog `localPath` expectations vs actual files → "missing downloads" report
 - [ ] Automation: monthly reminder task to re-run SOURCES watchlist checks

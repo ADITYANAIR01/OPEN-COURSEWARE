@@ -2,6 +2,44 @@
 
 All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
+## Improvement loop — 2026-12-31
+
+### Iteration 16 — AWS Pattern 2 go-live: Phases ①+② deployed, CI/CD green, production QA passed
+- **Phase ① (static+media)** — `cdk/` TypeScript project: `cert-stack` (ACM for
+  `opencourseware.adityanair.tech`) + `hub-stack` (OAC-locked web + library buckets,
+  single distribution with `/media/*` + `/thumb/*` library origins, Range/206 passthrough).
+  `web/assets/js/api.js` went dual-mode: `/catalog.json` + `/manifest.json` work both
+  locally (serve.py) and in the cloud (static S3 root); `health`/`rescan` are local-only
+  and the rescan button self-removes in cloud mode. `scripts/deploy-cloud.sh` syncs
+  web + thumbs + library (7.1 GB, resumable) with `--web-only` fast-iteration flag.
+- **Phase ② (CI/CD)** — `.github/workflows/deploy.yml`: push to `main` → GitHub OIDC
+  (no static keys, role trust pinned to this repo's main) → `cdk deploy --all` →
+  S3 sync (web/, catalog.json, manifest.json as committed artifact) → CloudFront
+  `/*` invalidation. Concurrency-grouped, `workflow_dispatch` available.
+- **OIDC debug saga (runs #1–#2 "Not authorized")** — a temporary debug step dumped
+  the JWT claims + signing-chain thumbprint: root cause is that GitHub's `sub` claim
+  carries unique-ID suffixes (`repo:OWNER@123/REPO@456:ref:refs/heads/main`). Trust
+  policy updated to accept both suffixed and bare forms; debug step removed.
+  **Run #3 green (2026-12-30 19:05 UTC)** — first fully automated production deploy.
+- **Library sync verified** — `deploy-cloud.sh` full run: 6,642 objects / 7.57 GB media
+  + 234 thumbs in S3; local↔cloud parity checked (manifest byte-identical to the S3
+  copy; `/media/*` Range request → **206** through CloudFront; thumbs 200).
+- **Production verification** — index / catalog.json / manifest.json / JS / CSS all 200
+  via CloudFront; cert ISSUED; alias active; `/api/*` correctly absent (static build).
+- **Visual QA — Muse Ember 1.1 subagent** (image-capable; the orchestrating model
+  can't accept image input): **verdict HEALTHY**. Home (hero + 12 topic cards), topic
+  coverage matrix, **real video playback** (Session 1.1.01 played to ~3 s, `readyState=4`,
+  206 streaming), PDF doc view (Chrome viewer + download/new-tab links), **zero console
+  errors, zero failed network requests** (24–27 req captures), mobile 390px clean with
+  working continue-watching. One caveat was a browser-extension popup, not site code.
+- **QA defect triage (all non-blocking, parked in BACKLOG):** ① "My progress 1/0" pill =
+  in-progress/completed — correct math, confusing label; ② playlist thumbs byte-identical
+  **locally** (md5-verified: 208 foundations thumbs → 4 unique; every 15.071 session
+  shares its t=0 frame — sharpens the existing "thumbs from a few seconds in" item;
+  6.100L is fine at 21/26 unique); ③ hashed OCW PDF filenames shown raw in doc titles;
+  ④ pill nav overflows the right edge (desktop + mobile). QA's "missing sidebar/rings"
+  note was stale pre-v2 docs — the pill nav *is* the iteration 10–13 design, not a regression.
+
 ## Improvement loop — 2026-12-30
 
 ### Iteration 15 — Pattern 2 chosen + full AWS architecture re-evaluation
