@@ -78,7 +78,7 @@ export function mountWatch(el, file, own) {
     const p = fileProgress(f.path);
     return `<div class="upcard ${p?.done ? "done" : ""} ${f.path === file.path ? "current" : ""}" data-i="${i}" data-path="${enc(f.path)}" role="button" tabindex="0">
       <button class="check" data-check="${enc(f.path)}" title="Toggle complete">✓</button>
-      <div class="uthumb" style="${thumbGrad(f.path, i)}">${thumbImg(f)}<span class="pglyph">▶</span>${p?.dur ? `<span class="dur">${fmtTime(p.dur)}</span>` : ""}${p?.t && p?.dur ? `<span class="prog"><i style="width:${Math.min(100, (p.t / p.dur) * 100)}%"></i></span>` : ""}</div>
+      <div class="uthumb" style="${thumbGrad(f.path, i)}">${thumbImg(f)}<span class="pglyph">▶</span>${(p?.dur || f.dur) ? `<span class="dur">${fmtTime(p?.dur || f.dur)}</span>` : ""}${p?.t && p?.dur ? `<span class="prog"><i style="width:${Math.min(100, (p.t / p.dur) * 100)}%"></i></span>` : ""}</div>
       <div class="ut grow"><div class="utt" title="${esc(dispName(f))}">${esc(dispName(f))}</div>
       <div class="um">${playlist.length > 1 ? `${i + 1} of ${playlist.length}` : ""}${p?.done ? " · ✓ done" : p?.t > 5 ? ` · ${fmtTime(p.t)} watched` : ""}</div></div>
     </div>`;

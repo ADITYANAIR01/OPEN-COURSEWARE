@@ -84,6 +84,16 @@ def build_manifest(write: bool = True) -> dict:
             t["bytes"] += st.st_size
             t["kinds"][entry["kind"]] = t["kinds"].get(entry["kind"], 0) + 1
 
+    # Preserve ffprobe durations from the previous manifest (scripts/
+    # probe-durations.py) — rescans must not silently drop them.
+    prev = load_existing_manifest()
+    if prev:
+        durs = {f["path"]: f["dur"] for f in prev.get("files", [])
+                if isinstance(f.get("dur"), (int, float))}
+        for f in files:
+            if f["path"] in durs:
+                f["dur"] = durs[f["path"]]
+
     manifest = {
         "generatedAt": int(time.time()),
         "fileCount": len(files),

@@ -4,6 +4,20 @@ All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
 ## Improvement loop — 2026-12-31
 
+### Iteration 19 — Thumbnails regenerated (234/234 unique) + manifest durations (234/234)
+Portable ffmpeg/ffprobe (gyan.dev essentials) used against the cloud library —
+no local media tree needed.
+- **`scripts/thumbs-cloud.py`** streams each manifest video from CloudFront,
+  ffmpeg-grabs a frame at ~10 s (fallback 2/0) into `data/thumbs/`. Result:
+  **234/234 unique images** (prod QA had found 208 foundations thumbs → 4 unique
+  from shared t=0 slates). Synced to `s3://adityanair-ocw-library/thumb/`
+  (12.9 MiB); live `/thumb/*` verified 200.
+- **`scripts/probe-durations.py`** ffprobes all 234 videos (header-only reads),
+  merges `dur` (seconds) into `data/manifest.json` (234/234). `scan.py` now
+  preserves `dur` across rescans. Player up-next badges, video cards, topic
+  "time left", and progress rows fall back to `f.dur` — duration badges now
+  show before a video is ever played.
+
 ### Iteration 18 — Phase ③ completed (sign-in UI + authenticated smoke), Phase ④ guardrails, UX batch (PWA, keyboard help, mobile playlist)
 - **Push + CI:** Iterations 17/17b pushed; CI green (merge tests gate) and the
   live site now serves `captions.json` (193 mapped) + CI-generated

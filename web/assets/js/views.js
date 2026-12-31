@@ -49,7 +49,7 @@ const pctOf = (e) => (e?.dur && e?.t ? Math.min(100, Math.round((e.t / e.dur) * 
 function videoCard(entry) {
   const f = entry.file || entry;
   const p = fileProgress(f.path) || {};
-  const dur = entry.dur ?? p.dur, pct = pctOf({ t: entry.t ?? p.t, dur });
+  const dur = entry.dur ?? p.dur ?? f.dur, pct = pctOf({ t: entry.t ?? p.t, dur });
   const li = lessonInfo(f.path);
   const own = ownerResource(f.path);
   return `<a class="vcard" href="${watchHref(f)}" title="${esc(dispName(f))}">
@@ -193,7 +193,8 @@ export function renderTopic(id) {
     if (!r.localPath) continue;
     for (const v of videosUnder(r.localPath)) {
       const p = fileProgress(v.path);
-      if (!p?.done && p?.dur) { leftSec += Math.max(0, p.dur - (p.t || 0)); known++; }
+      const d = p?.dur || v.dur;
+      if (!p?.done && d) { leftSec += Math.max(0, d - (p?.t || 0)); known++; }
     }
   }
   return {
@@ -396,7 +397,7 @@ function prow(entry) {
   const f = entry.file, pct = pctOf(entry), li = lessonInfo(f.path), own = ownerResource(f.path);
   return `<div class="prow3"><span class="pk">${kindIcon(f.kind)}</span>
     <div class="pm"><div class="pt" title="${esc(dispName(f))}">${esc(dispName(f))}</div>
-    <div class="ps">${li.total > 1 ? `Lesson ${li.idx}/${li.total} · ` : ""}${esc(own?.topic?.name || f.topic)} · ${fmtTime(entry.t || 0)}${entry.dur ? " / " + fmtTime(entry.dur) : ""} · ${relTime(entry.ts)}</div></div>
+    <div class="ps">${li.total > 1 ? `Lesson ${li.idx}/${li.total} · ` : ""}${esc(own?.topic?.name || f.topic)} · ${fmtTime(entry.t || 0)}${(entry.dur || f.dur) ? " / " + fmtTime(entry.dur || f.dur) : ""} · ${relTime(entry.ts)}</div></div>
     <span class="pbar"><i style="width:${entry.done ? 100 : pct}%"></i></span><span class="pp">${entry.done ? "100%" : pct + "%"}</span>
     <a class="btn btn-sm ${entry.done ? "btn-ghost" : "btn-primary"}" href="${watchHref(f)}">${entry.done ? "↺ Rewatch" : "▶ Resume"}</a></div>`;
 }
