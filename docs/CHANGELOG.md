@@ -4,6 +4,17 @@ All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
 ## Improvement loop — 2026-12-31
 
+### Iteration 24 — Full-library HLS transcode complete (234/234)
+`make-hls.py --all --upload` finished: **233 converted this run, 0 failures**,
+~55 min wall (4 workers, streaming from CloudFront — the planned 7.57 GB local
+restore was stopped at user request; cloud-only is the operating mode).
+Verified: `data/hls.json` = 234 entries; S3 `hls/` prefix = 34,025 objects /
+234 master playlists; live spot-checks (15.071 Session 9.4.05, 6.0002 lec15,
+6.100L lec26) → playlists 200, segment Range → 206 TS sync bytes. Every
+downloaded course video now streams via HLS in the player (mp4 fallback intact).
+Phase ⑤ done at single-rendition 360p; multi-rendition ladder remains an
+optional future enhancement to the same script.
+
 ### Iteration 23 — Light theme, remappable shortcuts, guardrails completed; library restore + full HLS batch in flight
 - **Light theme** (`[data-theme="light"]`): full variable override set, verified
   ≥5.0:1 contrast on every text/surface pair (scripted calc; faint darkened to

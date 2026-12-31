@@ -120,5 +120,5 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] Dataset starter pack + Khan/Saylor/R4DS catalog additions + Dec-2026 quarterly review (iter 21)
 - [x] Startup helpers (PS1/launchd) + monthly SOURCES-review automation (iter 21)
 - [x] HLS pipeline proven end-to-end: transcoder, player (native/hls.js), S3+CloudFront, live sample (iter 22)
-- [ ] Full-library HLS batch (`scripts/make-hls.py --all --upload`) — resumable, run when desired
+- [x] Full-library HLS batch (`scripts/make-hls.py --all --upload`) — done iter 24 (234/234, 0 failures, live-verified)
 - [ ] Light-theme pass (theme stub was removed in iter 13; needs a real design pass — deferred)
