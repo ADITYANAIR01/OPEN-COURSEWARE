@@ -15,12 +15,18 @@ function loadProgress() {
 export const state = {
   catalog: null,
   manifest: { files: [], topics: {}, fileCount: 0, totalBytes: 0 },
+  captions: {}, // video library path -> [subtitle library paths] (data/captions.json)
   byPath: new Map(),
   progress: loadProgress(),
 };
 
 export async function initState() {
-  const [c, m] = await Promise.all([api.catalog(), api.manifest()]);
+  const [c, m, cap] = await Promise.all([
+    api.catalog(),
+    api.manifest(),
+    api.captions().catch(() => ({ captions: {} })),
+  ]);
+  state.captions = cap?.captions && typeof cap.captions === "object" ? cap.captions : {};
   // Defensive: manifest paths are library/-relative. A catalog localPath may
   // still carry a "library/" prefix — normalize so resource→file matching works.
   for (const t of c?.topics || []) {
@@ -39,7 +45,12 @@ export function reindex() {
 
 export function saveProgress() {
   try { localStorage.setItem(PKEY, JSON.stringify(state.progress)); } catch { /* quota */ }
+  // Lets optional sync listeners (web/assets/js/sync.js) push the delta
+  // without state.js importing anything window-specific itself.
+  try { window.dispatchEvent(new CustomEvent("ocw:progress-saved")); } catch { /* node/tests */ }
 }
+
+export const captionPathsFor = (path) => state.captions[path] || null;
 
 // ---------- topic / resource lookups ----------
 export const topics = () => [...(state.catalog?.topics || [])].sort((a, b) => (a.order || 0) - (b.order || 0));

@@ -2,7 +2,7 @@
 :root{
   --bg:#000; --bg2:#080809; --panel:#111113; --panel2:#1b1b1f; --panel3:#26262b;
   --line:#232328; --line2:#2e2e35;
-  --text:#f4f4f0; --muted:#a8a8b0; --faint:#74747e;
+  --text:#f4f4f0; --muted:#a8a8b0; --faint:#8b8b95; /* ≥5.5:1 on black/panel (was #74747e ≈4.1:1 on panel — below WCAG AA small text) */
   --accent:#ff5a2e; --accent-soft:rgba(255,90,46,.14);
   --good:#3ddc84; --warn:#fbbf24; --bad:#f87171; --sky:#38bdf8;
   --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -54,6 +54,11 @@ h1,h2,h3{line-height:1.15;font-weight:800;letter-spacing:-.02em}
 /* ---------- chip bar ---------- */
 .chipbar{position:sticky;top:var(--head-h);z-index:80;height:var(--chip-h);display:flex;align-items:center;gap:8px;padding:0 20px;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .chipbar::-webkit-scrollbar{display:none}
+/* Scroll affordance: fade the edge(s) with content beyond the viewport
+   (classes toggled from app.js updateChipFade). */
+.chipbar.fade-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent)}
+.chipbar.fade-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent)}
+.chipbar.fade-l.fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
 .chip{flex-shrink:0;padding:7px 14px;border-radius:var(--pill);border:1px solid var(--line2);background:var(--panel);color:var(--muted);font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .chip:hover{color:var(--text);border-color:var(--faint)}
 .chip.active{background:var(--text);color:#000;border-color:var(--text)}

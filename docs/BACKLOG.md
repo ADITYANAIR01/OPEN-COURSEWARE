@@ -13,7 +13,7 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 ## Hub / UX
 - [ ] Watch-stats page: per-topic time/completion heatmap from progress store
 - [ ] pdf.js in-app for better PDF rendering + page navigation
-- [ ] Subtitle track support for local videos (sidecar .vtt)
+- [x] Subtitle track support for local videos (sidecar .vtt) — done iter 17 via data/captions.json (193/234 videos mapped from OCW leaf pages) + client-side SRT→VTT; fallback stem-match for the rest
 - [ ] Light-theme polish pass (contrast audit on badges/rings)
 - [ ] Mobile player layout (playlist as bottom sheet)
 - [ ] Keyboard help overlay (?) + shortcut customization
@@ -21,15 +21,15 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 - [x] Export/import progress as JSON (sidebar ⬇ Export / ⬆ Import with confirm — done)
 - [ ] Download-status panel in UI (needs a small bridge to Prism or manifest-diff heuristics: expected vs present files per resource)
 - [ ] Offline PWA manifest + service worker (true offline app shell)
-- [ ] Wire caption tracks into the player: library already ships 417 `.vtt` + 208 `.srt` sidecars (MIT courses) — add `<track>` to `<video>` and convert `.srt`→WebVTT (QA #8; extends the subtitle item above)
+- [x] Wire caption tracks into the player: library already ships 417 `.vtt` + 208 `.srt` sidecars (MIT courses) — add `<track>` to `<video>` and convert `.srt`→WebVTT (QA #8; done iter 17 — captions.json exact-pairing map + client-side SRT→VTT blob conversion, local & cloud parity)
 - [ ] Sandbox mirrored-HTML doc iframes so OCW tracking scripts don't fire in-page (QA #11)
-- [ ] UI polish bundle: clear/blur sidebar search on route change · stop sidebar topic-label truncation · mobile-drawer scrim/close affordance (QA #10)
-- [ ] Contrast pass: light `--text-faint`/`--offline` and dark `--text-faint` sit near/below WCAG AA for small text (QA #9; extends the light-theme item above)
-- [ ] Cloud-build polish: `index.html` no-JS fallback still says "run serve.py on 127.0.0.1:8765" — should point at the live URL (or be build-mode conditional) when served from S3/CloudFront
-- [ ] Thumbnails from a few seconds in, not t=0: a few MIT lectures open on a solid red copyright slate, so their first-frame thumbnail looks like a flat placeholder (QA iteration 10). qlmanage can't seek; an optional `server/thumbs.py` backend using AVAssetImageGenerator (`swiftc` is present at /usr/bin/swiftc) could grab a frame at ~5-8% of duration, keeping qlmanage as the zero-dependency fallback. **Prod QA (iteration 16) sharpened this:** 15.071 session thumbs are byte-identical locally (md5-verified) — 208 thumbs in the foundations topic collapse to 4 unique images because every session shares its t=0 frame; 6.100L is fine (21/26 unique)
-- [ ] Progress-pill label clarity: "My progress 1/0" is in-progress/completed — correct math but reads like a broken fraction; clarify wording or use icons (prod QA iteration 16)
-- [ ] Doc view: hashed OCW PDF filenames shown raw in titles/breadcrumbs ("0dd65f… Cks6Wn29TLg"); extend `dispName()` cleanup or prefer catalog titles when available (prod QA iteration 16)
-- [ ] Pill nav overflows the right edge on desktop and 390px mobile (scrollable but poor discoverability); add a scroll affordance/fade or wrap (prod QA iteration 16)
+- [x] UI polish bundle: clear/blur sidebar search on route change · stop sidebar topic-label truncation · mobile-drawer scrim/close affordance (QA #10; done iter 17 for the v2 masthead search — cleared on navigation; v2 has no sidebar labels/drawer, items now moot)
+- [x] Contrast pass: light `--text-faint`/`--offline` and dark `--text-faint` sit near/below WCAG AA for small text (QA #9; done iter 17 — dark `--faint` #74747e→#8b8b95 = 5.59:1 on panel ✓; light theme was removed in iter 13, so the light half is moot)
+- [x] Cloud-build polish: `index.html` no-JS fallback still says "run serve.py on 127.0.0.1:8765" — should point at the live URL (or be build-mode conditional) when served from S3/CloudFront (done iter 17 — fallback + load-error now link the live site and give Windows commands)
+- [~] Thumbnails from a few seconds in, not t=0: a few MIT lectures open on a solid red copyright slate, so their first-frame thumbnail looks like a flat placeholder (QA iteration 10). **Iter 17:** `server/thumbs.py` now prefers ffmpeg seeked to ~10 s (fallback seeks 2/0), qlmanage kept as fallback — **remaining:** regenerate the S3/local thumbs with `--force` on a machine with ffmpeg (15.071 session thumbs are byte-identical locally, md5-verified in prod QA iter 16 — 208 collapse to 4 unique; 6.100L fine at 21/26)
+- [x] Progress-pill label clarity: "My progress 1/0" is in-progress/completed — correct math but reads like a broken fraction; clarify wording or use icons (prod QA iteration 16; done iter 17 — "N done · M in progress" + title tooltip)
+- [x] Doc view: hashed OCW PDF filenames shown raw in titles/breadcrumbs ("0dd65f… Cks6Wn29TLg"); extend `dispName()` cleanup or prefer catalog titles when available (prod QA iteration 16; done iter 17 — md5-prefix strip + owner-resource title fallback)
+- [x] Pill nav overflows the right edge on desktop and 390px mobile (scrollable but poor discoverability); add a scroll affordance/fade or wrap (prod QA iteration 16; done iter 17 — edge fades via mask + active-chip scroll-into-view)
 - [ ] Up-next duration badges only appear after a video has been played once (duration is unknown until probed). Probe durations server-side (AVFoundation via swift, or ffprobe if installed) and ship them in the manifest to light up every badge
 - [x] ◐ theme-button stub removed in iteration 13 cleanup (it was toast-only). A future real light theme needs new `[data-theme="light"]` rules in style.css + a toggle again (see the light-theme/contrast items above)
 
@@ -38,10 +38,10 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 - [~] **AWS Pattern 2 deployment (CHOSEN Dec 2026)** per `docs/AWS-ARCHITECTURE.md` + `docs/AWS-RE-EVALUATION.md` — serverless S3+CloudFront+Lambda, ≈$1/mo.
   - [x] ① static+media: CDK stacks deployed — ACM cert ISSUED, alias live at `opencourseware.adityanair.tech`, OAC-locked web + library buckets, `media/*`/`thumb/*` origins (Range → 206 verified); library 6,642 objects / 7.57 GB + 234 thumbs synced via `scripts/deploy-cloud.sh`
   - [x] ② CI/CD+IaC: GitHub Actions OIDC workflow **green (run #3)** after trust-policy fix — GitHub's `sub` claim carries unique-ID suffixes (`repo:OWNER@123/REPO@456:ref:refs/heads/main`); policy now accepts suffixed + bare forms pinned to this repo's main. Every push → CDK deploy + S3 sync (web, catalog, manifest) + CloudFront invalidation
-  - [ ] ③ Cognito+DynamoDB progress sync (extract merge logic as pure unit-tested TS first)
-  - [ ] ④ guardrails ($25 budget, alarms, reserved-concurrency cap)
+  - [~] ③ Cognito+DynamoDB progress sync — **iter 17: backend + merge + client done** (pure TS merge + 10 unit tests in CI gate; Lambda handler with srvTs stamping; `OcwcProgressStack` synth-verified; browser mirror + `sync.js` pull/merge/chunked-push, inert without config+token). **Remaining:** sign-in UI/token provisioning (store ID token as `ocw.sync.idToken`; refresh-on-401), first deploy happens on next push to main (CI creates the stack — verify outputs + smoke GET/PUT with a real token)
+  - [~] ④ guardrails — **done in iter 17 stack:** Lambda reserved-concurrency cap (2), API stage throttle (40/20), CORS locked to site origin, CI test gate. **Remaining:** $25 AWS Budget + anomaly detection, CloudWatch alarms (Lambda errors, S3 GetRequests, CF 5xx)
   - [ ] ⑤ HLS stretch
-  - [ ] Frontend fixes: `/api/*` path-based routing → API GW origin; `api.js` URL builders → CloudFront domain. Keep ffmpeg thumbnail path in `server/thumbs.py` working for CI-time thumb generation. (Pattern 1 Lightsail $12/mo remains the fallback staging box.)
+  - [~] Frontend fixes: `/api/*` path-based routing → API GW origin (done iter 17 via dedicated API endpoint in `/sync-config.json`, not CloudFront path routing — avoids caching/auth conflicts on the distribution); `api.js` URL builders → CloudFront domain (already origin-relative ✓). Keep ffmpeg thumbnail path in `server/thumbs.py` working for CI-time thumb generation (backend shipped iter 17; CI-time generation not yet wired). (Pattern 1 Lightsail $12/mo remains the fallback staging box.)
 - [ ] Launchd/shortcut helper to start the server on login (optional)
 - [ ] Manifest diff tool: catalog `localPath` expectations vs actual files → "missing downloads" report
 - [ ] Automation: monthly reminder task to re-run SOURCES watchlist checks

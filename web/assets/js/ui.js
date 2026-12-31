@@ -1,6 +1,6 @@
 // Shared UI primitives: toasts, badges, name formatting, empty states.
 
-import { esc } from "./state.js";
+import { esc, ownerResource } from "./state.js";
 import { thumbUrl } from "./api.js";
 
 // Real video thumbnail: server-extracted first frame (GET /thumb/<path>, qlmanage —
@@ -40,7 +40,17 @@ const TEXT_EXT = ["md", "txt", "py", "sql", "js", "r", "csv", "json", "ipynb", "
 export const isTexty = (f) => TEXT_EXT.includes(f.ext);
 
 export function dispName(file) {
-  let s = String(file.name).replace(/\.[a-z0-9]+$/i, "");
+  let raw = String(file.name).replace(/\.[a-z0-9]+$/i, "");
+  // OCW static_resources files are named <md5>_<rest>: the hash is noise, and
+  // when <rest> is just an 11-char YouTube id the name carries no meaning at
+  // all (252 hashed PDFs in the manifest) — fall through to the owner
+  // resource's title below instead of showing "0dd65f… Cks6Wn29TLg".
+  const hm = raw.match(/^[0-9a-f]{20,}([_-](.+))?$/i);
+  if (hm) {
+    raw = hm[2] || "";
+    if (/^[A-Za-z0-9_-]{11}$/.test(raw.trim())) raw = "";
+  }
+  let s = raw;
   s = s.replace(/[_-]?(300k|360p_16_9|360p|720p|1080p|480p|ia)$/i, "");
   s = s.replace(/[_-]version[_-]?\d+(?:_\d+)*/gi, "");
   s = s.replace(/^MIT\d+_\d+S\d+_/i, "")
@@ -50,7 +60,12 @@ export function dispName(file) {
   s = s.replace(/^\d{4}[a-z]\s+/i, "");
   s = s.replace(/^lec(\d+)/i, "Lecture $1");
   s = s.replace(/\bversion \d+\b|\bmulti\b/gi, "").replace(/\s+/g, " ").trim();
-  return s || file.name;
+  if (s) return s;
+  // Name was pure hash/id noise — prefer the catalog title of the course
+  // that owns this file (e.g. "The Analytics Edge (15.071) (PDF)").
+  const own = file.path ? ownerResource(file.path) : null;
+  if (own?.res) return `${own.res.title} (${String(file.ext || "").toUpperCase() || "file"})`;
+  return file.name;
 }
 
 // ---------- badges ----------

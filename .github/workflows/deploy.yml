@@ -37,11 +37,27 @@ jobs:
           role-to-assume: arn:aws:iam::121490076448:role/ocw-github-actions-deploy
           aws-region: us-east-1
 
-      - name: Infra (CDK — cert + hub stacks)
+      - name: Unit tests (progress merge — pure TS, no AWS)
         working-directory: cdk
         run: |
           npm ci
-          npx cdk deploy --all --require-approval never
+          npm test
+          npm run build
+
+      - name: Infra (CDK — cert + hub + progress stacks)
+        working-directory: cdk
+        run: |
+          npx cdk deploy --all --require-approval never --outputs-file outputs.json
+
+      - name: Sync config (progress endpoint for the SPA, from CDK outputs)
+        run: |
+          EP=$(jq -r '.OcwcProgressStack.ProgressApiUrl' cdk/outputs.json)
+          POOL=$(jq -r '.OcwcProgressStack.UserPoolId' cdk/outputs.json)
+          CLIENT=$(jq -r '.OcwcProgressStack.UserPoolClientId' cdk/outputs.json)
+          jq -n --arg endpoint "$EP" --arg userPoolId "$POOL" --arg clientId "$CLIENT" \
+            '{endpoint: $endpoint, userPoolId: $userPoolId, clientId: $clientId}' \
+            > web/sync-config.json
+          cat web/sync-config.json
 
       - name: Static content (web app + build artifacts)
         run: |
@@ -51,6 +67,8 @@ jobs:
           aws s3 cp catalog/catalog.json s3://adityanair-ocw-web/catalog.json \
             --content-type "application/json" --cache-control "public, max-age=300"
           aws s3 cp data/manifest.json s3://adityanair-ocw-web/manifest.json \
+            --content-type "application/json" --cache-control "public, max-age=300"
+          aws s3 cp data/captions.json s3://adityanair-ocw-web/captions.json \
             --content-type "application/json" --cache-control "public, max-age=300"
 
       - name: CloudFront invalidation

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Video thumbnail extraction — zero dependencies, no AI, no image input.
+"""Video thumbnail extraction — no AI, no image input.
 
-Extracts a first-frame PNG from each library video using macOS Quick Look
-(`qlmanage`, built into the OS) and caches it under `data/thumbs/<relpath>.png`.
+Extracts a PNG frame from each library video — ffmpeg at ~10s when available
+(skips the t=0 copyright slate that makes many lecture thumbs identical),
+else macOS Quick Look (`qlmanage`, built into the OS) — and caches it under
+`data/thumbs/<relpath>.png`.
 The hub server serves these via `GET /thumb/<path>`; the web UI falls back to
 its procedural gradient whenever a frame is missing.
 
@@ -34,18 +36,53 @@ def cache_for(rel: str) -> Path:
     return THUMBS / (rel + ".png")
 
 
+def _generate_ffmpeg(src: Path, size: int, tmp: str):
+    """Frame at ~10s via ffmpeg (cross-platform; skips t=0 title/copyright
+    slates that make many MIT lectures byte-identical). Falls back to shorter
+    seeks for very short clips. Returns the produced PNG path or None."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return None
+    produced = Path(tmp) / "frame.png"
+    for seek in (10, 2, 0):
+        try:
+            r = subprocess.run(
+                [ffmpeg, "-hide_banner", "-loglevel", "error", "-ss", str(seek),
+                 "-i", str(src), "-frames:v", "1", "-vf", f"scale='min({size},iw)':-2",
+                 "-q:v", "3", str(produced)],
+                capture_output=True, timeout=90,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if r.returncode == 0 and produced.is_file() and produced.stat().st_size > 0:
+            return produced
+    return None
+
+
+def _generate_qlmanage(src: Path, size: int, tmp: str):
+    """macOS Quick Look first frame (zero-dependency fallback when no ffmpeg)."""
+    if not shutil.which("qlmanage"):
+        return None
+    try:
+        r = subprocess.run(
+            ["qlmanage", "-t", "-s", str(size), "-o", tmp, str(src)],
+            capture_output=True, timeout=90,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    produced = Path(tmp) / (src.name + ".png")
+    return produced if r.returncode == 0 and produced.is_file() else None
+
+
 def generate(rel: str, src: Path, size: int = 480):
-    """Extract one frame with qlmanage. Returns the cache Path, or None on failure."""
+    """Extract one thumbnail frame. ffmpeg (seeked) preferred, qlmanage
+    fallback. Returns the cache Path, or None on failure."""
     cache = cache_for(rel)
     try:
         cache.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="ocwthumb-") as tmp:
-            r = subprocess.run(
-                ["qlmanage", "-t", "-s", str(size), "-o", tmp, str(src)],
-                capture_output=True, timeout=90,
-            )
-            produced = Path(tmp) / (src.name + ".png")
-            if r.returncode != 0 or not produced.is_file():
+            produced = _generate_ffmpeg(src, size, tmp) or _generate_qlmanage(src, size, tmp)
+            if produced is None:
                 return None
             # Stage next to the cache, then rename — readers never see a partial file.
             stage = cache.with_name(cache.name + f".{os.getpid()}.{thread_id()}.tmp")
@@ -86,6 +123,10 @@ def main():
     ap.add_argument("--size", type=int, default=480, help="thumbnail width px (default 480)")
     args = ap.parse_args()
 
+    if not shutil.which("ffmpeg") and not shutil.which("qlmanage"):
+        print("thumbs: no frame extractor found — install ffmpeg (preferred; seeks past "
+              "the t=0 slate) or run on macOS (qlmanage). The UI keeps its gradient fallback.")
+        return
     todo = [(rel, src) for rel, src in iter_videos()
             if args.force or not cache_for(rel).is_file()]
     if not todo:

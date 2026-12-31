@@ -34,6 +34,7 @@ MIME_EXTRA = {
     ".json": "application/json", ".svg": "image/svg+xml",
     ".html": "text/html", ".htm": "text/html", ".txt": "text/plain; charset=utf-8",
     ".py": "text/plain; charset=utf-8", ".sql": "text/plain; charset=utf-8",
+    ".vtt": "text/vtt", ".srt": "application/x-subrip",
 }
 
 _manifest_cache = {"at": 0.0, "data": None}
@@ -56,6 +57,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": True, "service": "opencourseware-hub", "version": "0.1.0"})
         if path == "/api/catalog" or path == "/catalog.json":
             return self._json_file(CATALOG)
+        if path == "/captions.json":
+            # Dual-mode like catalog/manifest: committed artifact ships to the
+            # cloud web bucket; locally serve.py aliases it. Missing = no map.
+            cap = ROOT / "data" / "captions.json"
+            if cap.is_file():
+                return self._json_file(cap)
+            return self._json({"generatedAt": 0, "captions": {}})
         if path == "/api/manifest" or path == "/manifest.json":
             # /catalog.json + /manifest.json are dual-mode aliases: the cloud
             # build ships these exact paths as S3 artifacts (see web/assets/js/api.js).
@@ -78,6 +86,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
         if u.path == "/api/rescan":
+            if not LIB.is_dir():
+                # No media tree on this machine: a rescan would "succeed" with
+                # 0 files and clobber the committed 6,635-file manifest.
+                existing = scan.load_existing_manifest() or {}
+                return self._json({
+                    "error": "library/ not found on this machine — serving the "
+                             "committed manifest; rescan disabled until the "
+                             "media tree is present.",
+                    "files": existing.get("fileCount", 0),
+                }, 409)
             m = scan.build_manifest()
             _manifest_cache["data"] = m
             _manifest_cache["at"] = time.time()
@@ -241,7 +259,13 @@ def main():
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8765)))
     ap.add_argument("--host", default="127.0.0.1")
     args = ap.parse_args()
-    scan.build_manifest()
+    if LIB.is_dir():
+        scan.build_manifest()
+    else:
+        existing = scan.load_existing_manifest() or {}
+        print(f"warning: library/ not found — serving committed manifest "
+              f"({existing.get('fileCount', 0)} files); /media/* will 404 until "
+              "the media tree is present (see README).")
     srv = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"OpenCourseware Hub running → http://{args.host}:{args.port}  (Ctrl-C to stop)")
     try:

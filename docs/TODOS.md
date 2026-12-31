@@ -101,3 +101,14 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] Full click-through of every topic in the hub (QA subagent — all views + interactions)
 - [x] Coverage check: every syllabus topic/subtopic has ≥1 resource (0 gaps)
 - [x] Final report to user (what's local, what's online, how to use) — delivered 2026-12-30, together with the AWS deployment plan (`docs/AWS-ARCHITECTURE.md` + `docs/diagrams/`)
+
+## Phase 6 — Iteration 17: local/Windows hardening + captions + AWS Phase ③ backend
+
+- [x] Fix: server start/rescan no longer clobbers the committed manifest when `library/` is absent (409 + warning); verified MD5-stable on Windows
+- [x] Windows script twins (`scripts/*.ps1`); ffmpeg thumbnail backend (seeked frames) with qlmanage fallback
+- [x] Captions wired to the player: `data/captions.json` exact pairing from OCW leaf pages (193/234 videos), stem fallback, client-side SRT→VTT; dual-mode synced artifact
+- [x] Prod-QA quick wins: progress-pill wording, hashed-PDF display names, chip-bar overflow fades, search clear, `--faint` contrast (5.59:1), live-URL fallbacks
+- [x] AWS Phase ③: pure TS merge (`cdk/lib/progress-merge.ts`, 10 unit tests) + Lambda handler (`srvTs` stamping, ≤10 KB delta cap) + `OcwcProgressStack` (Cognito/DynamoDB PITR/API GW JWT, synth-verified) + browser sync client (`sync.js`, parity-tested mirror) + CI sync-config generation
+- [ ] Sign-in UI + token refresh for sync (backend/client ready; token via `ocw.sync.idToken` meanwhile)
+- [ ] AWS Phase ④ remainder: $25 budget + anomaly detection + CloudWatch alarms (reserved-concurrency/throttle/CORS already in stack)
+- [ ] Regenerate thumbnails with ffmpeg `--force` and re-sync (kills the duplicate t=0 thumbs on the live site)

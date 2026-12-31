@@ -24,6 +24,7 @@ KINDS = {
     ".doc": "doc", ".docx": "doc", ".ppt": "doc", ".pptx": "doc",
     ".png": "image", ".jpg": "image", ".jpeg": "image", ".gif": "image",
     ".svg": "image", ".webp": "image",
+    ".vtt": "subtitle", ".srt": "subtitle",
 }
 # Partial-download suffixes (Prism/temp writers) — never index these.
 SKIP_EXT = {".part", ".tmp", ".crdownload", ".download"}
@@ -33,7 +34,27 @@ def kind_of(p: Path) -> str:
     return KINDS.get(p.suffix.lower(), "other")
 
 
+def load_existing_manifest() -> dict | None:
+    """The committed manifest shipped in data/manifest.json (may be None)."""
+    try:
+        return json.loads(OUT.read_text())
+    except (OSError, ValueError):
+        return None
+
+
 def build_manifest(write: bool = True) -> dict:
+    # library/ absent (fresh clone / this machine has no 7.6 GB media tree):
+    # NEVER overwrite the committed manifest with an empty scan — serve.py
+    # startup and /api/manifest both call this, and an empty rescan here
+    # would silently destroy the shipped index. Explicit rescans are
+    # rejected by serve.py in this state; returning the committed manifest
+    # keeps every read path safe.
+    if not LIB.is_dir():
+        existing = load_existing_manifest()
+        if existing and existing.get("fileCount"):
+            return existing
+        return {"generatedAt": int(time.time()), "fileCount": 0,
+                "totalBytes": 0, "topics": {}, "files": []}
     files = []
     topics = {}
     if LIB.is_dir():
@@ -73,10 +94,60 @@ def build_manifest(write: bool = True) -> dict:
     if write:
         OUT.parent.mkdir(parents=True, exist_ok=True)
         OUT.write_text(json.dumps(manifest))
+        build_captions(files)
     return manifest
 
 
+def build_captions(files: list) -> dict:
+    """Regenerate data/captions.json: local video path -> [subtitle paths].
+
+    OCW course sites (materials/site/pages/<unit>/<section>/<leaf>/data.json)
+    embed, per lecture leaf, the download mp4 basename AND its caption files
+    under static_resources/ (e.g. <md5>_<youtubeId>.vtt). Pairing within a
+    leaf that names exactly one mp4 is exact — no guessing by stem/order.
+    Leaves naming != 1 mp4 are skipped (ambiguous). .vtt sorts before .srt
+    (browsers render WebVTT natively; the player converts SRT client-side).
+    """
+    import re
+    by_name = {}
+    for f in files:
+        by_name.setdefault(f["name"], []).append(f["path"])
+    captions = {}
+    for f in files:
+        if f["name"] != "data.json" or "/materials/site/pages/" not in f["path"]:
+            continue
+        provider_prefix = "/".join(f["path"].split("/")[:2]) + "/"
+        try:
+            content = json.loads((LIB / f["path"]).read_text())["content"]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        mp4s = sorted(set(re.findall(r"([A-Za-z0-9_.\-]+\.mp4)", content)))
+        subs = sorted(set(re.findall(r"static_resources/([A-Za-z0-9_.\-]+\.(?:vtt|srt))", content)))
+        if len(mp4s) != 1 or not subs:
+            continue
+        vids = [p for p in by_name.get(mp4s[0], []) if p.startswith(provider_prefix)]
+        if len(vids) != 1:
+            continue
+        paths = []
+        for s in subs:
+            hits = [p for p in by_name.get(s, []) if p.startswith(provider_prefix)]
+            if len(hits) == 1:
+                paths.append(hits[0])
+        paths.sort(key=lambda p: (not p.endswith(".vtt"), p))
+        if paths:
+            captions[vids[0]] = paths
+    out = ROOT / "data" / "captions.json"
+    out.write_text(json.dumps({"generatedAt": int(time.time()), "captions": captions}))
+    return captions
+
+
 if __name__ == "__main__":
+    if not LIB.is_dir():
+        existing = load_existing_manifest()
+        n = existing.get("fileCount", 0) if existing else 0
+        print(f"scan: library/ not found — leaving committed manifest untouched ({n} files). "
+              "Download/copy the media tree into library/ to rescan.")
+        raise SystemExit(0)
     m = build_manifest()
     print(f"scan: {m['fileCount']} files · {m['totalBytes'] / 1e9:.2f} GB → data/manifest.json")
     for t, s in sorted(m["topics"].items()):

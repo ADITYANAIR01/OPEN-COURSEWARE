@@ -4,6 +4,70 @@ All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
 ## Improvement loop — 2026-12-31
 
+### Iteration 17 — Windows/local-run fixes + caption wiring + UX quick wins + AWS Phase ③ backend (merge, sync stack, client)
+Done on the Windows workstation (no `library/`, no AWS CLI — live S3/CloudFront used as the media source of truth for verification).
+
+- **Track 1 — local-run manifest bug (found live) + Windows pass.** Starting
+  `serve.py` on a machine without `library/` silently overwrote the committed
+  6,635-file `data/manifest.json` with an empty one (startup + lazy-rescan
+  paths called `scan.build_manifest()` unconditionally). Fixed: `scan.py`
+  never overwrites a non-empty committed manifest when `library/` is absent
+  (returns it instead); `POST /api/rescan` → `409` in that state; startup
+  prints a warning. Verified: manifest MD5 unchanged across server start/requests.
+  `thumbs.py` gained a cross-platform **ffmpeg backend** (frame at ~10 s,
+  fallback seeks 2/0) preferred over macOS `qlmanage` — this also addresses the
+  "t=0 copyright slate" duplicate-thumbnail QA item wherever ffmpeg exists.
+  PowerShell twins added: `scripts/refresh.ps1`, `extract.ps1`, `thumbs.ps1`.
+  Existing S3 thumbnails still need a `--force` regen on an ffmpeg machine.
+- **Track 4 — captions actually wired (193/234 videos).** The player stubbed
+  `captionFor()` same-folder/same-stem matching (0 hits: OCW ships captions as
+  `<md5>_<youtubeId>.vtt/.srt` in `materials/site/static_resources/`). New
+  **`data/captions.json`** maps video path → subtitle paths, built by exact
+  pairing from the OCW leaf pages (`materials/site/pages/**/data.json` HTML
+  names the mp4 + its caption file): `scan.py:build_captions()` regenerates it
+  wherever `library/` exists; the initial artifact was generated against the
+  live CloudFront library (193/194 leaves paired; the 41 unmapped videos are
+  6.0002/6.100L, which have almost no sidecars). Player: map-first, normalized-
+  stem fallback (catches 6.100L's lone caption), **client-side SRT→VTT**
+  conversion to blob URLs (works local + S3 identically), multiple `<track>`s
+  with the first defaulted. `serve.py` aliases `/captions.json`; CI +
+  `deploy-cloud.sh` sync it next to the manifest.
+- **Track 4 — prod-QA quick wins:** progress pill now reads
+  "N done · M in progress" (was cryptic "1/0"); `dispName()` strips `<md5>_`
+  prefixes and falls back to the owning course title for hash+YouTube-id-only
+  names (252 hashed PDFs); chip bar fades whichever edge still overflows and
+  scroll-scues the active chip into view (scrollbar stays hidden);
+  masthead search clears on navigation; `--faint` lightened `#74747e`→`#8b8b95`
+  (4.08:1 → 5.59:1 on panel, WCAG AA ✓); no-JS/file fallback + load-error
+  screens now point at the live URL and Windows commands.
+- **Track 3 — AWS Phase ③ progress sync: backend + merge + client wiring.**
+  - `cdk/lib/progress-merge.ts`: pure, unit-tested merge per the re-evaluation
+    spec — per-entry LWW, ±5 s tie window broken by server `srvTs`, canonical-
+    JSON final tiebreak (commutative/idempotent), tombstones + TTL GC, 10 KB
+    entry cap, field-whitelist sanitizer with future-ts clamping, delta diff.
+    Tests: `cdk/test/progress-merge.test.ts` (**10/10 pass**, run in CI before deploy).
+  - `cdk/lambda/progress/handler.ts`: GET (full store) / PUT (≤10 KB delta,
+    per-entry merge against DynamoDB) behind the JWT authorizer; stamps
+    `srvTs` on receipt. Item per entry: PK `USER#<sub>`, SK `FILE#<path>` / `RES#<id>`.
+  - `cdk/lib/progress-stack.ts` (`OcwcProgressStack`): Cognito pool+client
+    (SRP, 1 h tokens, 30 d refresh), DynamoDB on-demand + PITR, arm64 Lambda
+    (`reservedConcurrentExecutions: 2` hard ceiling), HTTP API with
+    `HttpUserPoolAuthorizer`, CORS locked to the site origin, stage throttle
+    40 burst / 20 rate. `cdk synth` verified (template assertions checked).
+  - Browser: `web/assets/js/progress-merge.mjs` (parity-tested mirror —
+    `node --test web/assets/js/progress-merge.test.mjs`, 7/7) +
+    `web/assets/js/sync.js` (pull-merge-push-delta, chunked ≤10 KB, debounced
+    on `ocw:progress-saved`, tombstones persisted). Inert unless CI-generated
+    `/sync-config.json` + token exist — signed-out stays localStorage-only.
+  - CI: merge tests + `tsc` gate the deploy; CDK outputs generate
+    `web/sync-config.json` before the S3 sync. (`web/sync-config.json` gitignored.)
+  - **Not yet:** sign-in UI/token provisioning (backend accepts any pool ID
+    token; store it as `ocw.sync.idToken`), Phase ④ budget/alarms. Pushing
+    this iteration deploys `OcwcProgressStack` via the existing OIDC workflow.
+- **Local caveat (unchanged):** this workstation has no `library/` — local hub
+  serves UI/catalog/committed-manifest/captions with media 404s; the live site
+  remains the full-media experience until the 7.57 GB tree is restored here.
+
 ### Iteration 16 — AWS Pattern 2 go-live: Phases ①+② deployed, CI/CD green, production QA passed
 - **Phase ① (static+media)** — `cdk/` TypeScript project: `cert-stack` (ACM for
   `opencourseware.adityanair.tech`) + `hub-stack` (OAC-locked web + library buckets,

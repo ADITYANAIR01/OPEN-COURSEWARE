@@ -8,14 +8,17 @@
   },
   "scripts": {
     "build": "tsc --noEmit",
+    "test": "node --import tsx --test test/progress-merge.test.ts",
     "synth": "cdk synth",
     "diff": "cdk diff",
     "deploy": "cdk deploy --require-approval never",
     "destroy": "cdk destroy --force"
   },
   "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.0.0",
     "@types/node": "^26.0.0",
     "aws-cdk": "^2.1153.0",
+    "esbuild": "^0.25.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"
   },

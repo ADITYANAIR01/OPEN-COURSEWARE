@@ -1,6 +1,6 @@
 // Watch page (v2): theater player + Up Next cards rail, per-lecture ✔, notes drawer.
 
-import { state, videosUnder, fileProgress, markFile, fmtTime } from "./state.js";
+import { state, videosUnder, fileProgress, markFile, fmtTime, captionPathsFor } from "./state.js";
 import { mediaUrl, ytEmbed } from "./api.js";
 import { toast, dispName, esc, thumbImg } from "./ui.js";
 import { toggleNotes } from "./notes.js";
@@ -16,10 +16,56 @@ export function cleanupWatch() {
   if (current.keyHandler) document.removeEventListener("keydown", current.keyHandler);
   current = null;
 }
-function captionFor(path) {
-  const dir = dirOf(path), stem = stemOf(path);
-  const cands = state.manifest.files.filter((f) => f.ext === "vtt" && dirOf(f.path) === dir);
-  return cands.find((f) => stemOf(f.path) === stem) || cands.find((f) => stemOf(f.path).startsWith(stem) || stem.startsWith(stemOf(f.path))) || null;
+// Captions come from data/captions.json (built by scan.py from the OCW leaf
+// pages, which name the exact mp4 + caption file per lecture — 193/234
+// videos). Fallback for courses without leaf pages (6.100L, 6.0002):
+// normalized-stem match over the whole manifest (catches e.g.
+// "6100l-lecture-2-…_captions.vtt" next to its video in another folder).
+const normStem = (p) => {
+  const s = stemOf(p).toLowerCase()
+    .replace(/(_\d{3,4}p(_\d+_\d+)?|_300k|_captions|_subtitles|_en)$/i, "");
+  return s.replace(/[_-]+/g, "");
+};
+function captionCandidates(path) {
+  const mapped = captionPathsFor(path);
+  if (mapped?.length) return mapped;
+  const vs = normStem(path);
+  if (vs.length < 4) return [];
+  const vttFirst = (a, b) => (a.endsWith(".vtt") ? 0 : 1) - (b.endsWith(".vtt") ? 0 : 1);
+  return state.manifest.files
+    .filter((f) => {
+      if (f.ext !== "vtt" && f.ext !== "srt") return false;
+      const ns = normStem(f.path);
+      return ns === vs || ns.startsWith(vs) || vs.startsWith(ns);
+    })
+    .map((f) => f.path)
+    .sort(vttFirst);
+}
+// Browsers only render WebVTT <track>s; .srt sidecars (208 files, all of
+// MIT 15.071's second caption copy) are converted client-side to a blob URL.
+// Works identically in local (serve.py) and cloud (S3) modes.
+const srtToVtt = (srt) =>
+  "WEBVTT\n\n" + String(srt).replace(/\r\n?/g, "\n").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+async function addTracks(video, path) {
+  const cands = captionCandidates(path);
+  for (let i = 0; i < cands.length; i++) {
+    const p = cands[i];
+    let src = mediaUrl(p);
+    if (p.endsWith(".srt")) {
+      try {
+        const text = await (await fetch(mediaUrl(p))).text();
+        src = URL.createObjectURL(new Blob([srtToVtt(text)], { type: "text/vtt" }));
+      } catch { continue; }
+    }
+    const t = document.createElement("track");
+    t.kind = "captions";
+    t.label = i === 0 ? "Captions (English)" : `Captions ${i + 1}`;
+    t.srclang = "en";
+    t.src = src;
+    if (i === 0) t.default = true;
+    video.appendChild(t);
+  }
+  try { if (video.textTracks?.[0]) video.textTracks[0].mode = "showing"; } catch { /* menu only */ }
 }
 
 export function mountWatch(el, file, own) {
@@ -27,7 +73,6 @@ export function mountWatch(el, file, own) {
   const playlist = videosUnder(dirOf(file.path));
   const idx = Math.max(0, playlist.findIndex((f) => f.path === file.path));
   const res = own?.res, enc = encodeURIComponent;
-  const cap = captionFor(file.path);
 
   const upItems = playlist.map((f, i) => {
     const p = fileProgress(f.path);
@@ -43,9 +88,7 @@ export function mountWatch(el, file, own) {
   <div class="watch-grid">
     <div>
       <div class="player-shell" id="vshell">
-        <video id="vplayer" controls preload="metadata" playsinline crossorigin="anonymous">
-          ${cap ? `<track kind="captions" label="Captions" srclang="en" src="${mediaUrl(cap.path)}" default>` : ""}
-        </video>
+        <video id="vplayer" controls preload="metadata" playsinline crossorigin="anonymous"></video>
       </div>
       <h1 class="watch-title">${esc(dispName(file))}</h1>
       <div class="watch-sub">${res ? `<a href="#/topic/${enc(own.topic.id)}">${esc(res.title)}</a> · ${esc(res.provider)}` : esc(file.path)}
@@ -79,6 +122,7 @@ export function mountWatch(el, file, own) {
   const doneBtn = el.querySelector("#doneBtn"), streamBtn = el.querySelector("#streamBtn");
   let streaming = false, lastSave = 0, doneToasted = !!fileProgress(file.path)?.done;
   video.src = mediaUrl(file.path);
+  addTracks(video, file.path); // async: SRT conversion / track wiring
 
   const save = () => { if (streaming || !video.duration) return; markFile(file.path, { t: video.currentTime, dur: video.duration }); lastSave = Date.now(); };
   const paintDone = () => { const d = !!fileProgress(file.path)?.done; doneBtn.classList.toggle("btn-primary", d); doneBtn.textContent = d ? "✔ Completed" : "✔ Mark complete"; };
@@ -159,6 +203,7 @@ export function mountWatch(el, file, own) {
       nv.addEventListener("loadedmetadata", () => { if (fileProgress(file.path)?.t) nv.currentTime = fileProgress(file.path).t; });
       nv.addEventListener("timeupdate", () => { if (Date.now() - lastSave > 5000) { markFile(file.path, { t: nv.currentTime, dur: nv.duration }); lastSave = Date.now(); } });
       nv.addEventListener("ended", () => { if (idx + 1 < playlist.length) goTo(idx + 1); });
+      addTracks(nv, file.path);
       current.video = nv; streamBtn.textContent = "▶ Watch in 1080p";
     }
   });

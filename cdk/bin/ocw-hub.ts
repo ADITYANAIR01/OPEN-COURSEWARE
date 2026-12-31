@@ -2,6 +2,7 @@
 import { App } from "aws-cdk-lib";
 import { OcwcCertStack } from "../lib/cert-stack";
 import { OcwcHubStack } from "../lib/hub-stack";
+import { OcwcProgressStack } from "../lib/progress-stack";
 
 const app = new App();
 
@@ -27,4 +28,12 @@ new OcwcHubStack(app, "OcwcHubStack", {
   env,
   domainName,
   certificateArn: certStack.certificateArn,
+});
+
+// Stack 3: cross-device progress sync (Cognito + HTTP API + Lambda + DynamoDB).
+// Independent of the hub stack — deploys after it; CI generates the SPA's
+// /sync-config.json from its outputs.
+new OcwcProgressStack(app, "OcwcProgressStack", {
+  env,
+  domainName,
 });

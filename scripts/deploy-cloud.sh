@@ -49,6 +49,12 @@ aws s3 cp catalog/catalog.json "s3://$WEB_BUCKET/catalog.json" --region "$REGION
   --content-type "application/json" --cache-control "public, max-age=300"
 aws s3 cp data/manifest.json "s3://$WEB_BUCKET/manifest.json" --region "$REGION" \
   --content-type "application/json" --cache-control "public, max-age=300"
+if [ -f data/captions.json ]; then
+  aws s3 cp data/captions.json "s3://$WEB_BUCKET/captions.json" --region "$REGION" \
+    --content-type "application/json" --cache-control "public, max-age=300"
+else
+  echo "  (no data/captions.json — skipping; run python3 server/scan.py where library/ exists)"
+fi
 
 if [ "$WEB_ONLY" -eq 0 ]; then
   echo "→ syncing thumbnails → s3://$LIB_BUCKET/thumb/ …"

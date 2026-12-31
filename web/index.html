@@ -38,8 +38,9 @@
     if (location.protocol === "file:") {
       document.getElementById("view").innerHTML =
         '<div class="empty"><h2>Open this through the server, not as a file</h2>' +
-        '<p style="margin-top:8px">Run <code>python3 server/serve.py --port 8765</code> in this folder, ' +
-        'then visit <a href="http://127.0.0.1:8765" style="color:var(--accent)">http://127.0.0.1:8765</a>.</p></div>';
+        '<p style="margin-top:8px">Locally: run <code>python server/serve.py --port 8765</code> in this folder ' +
+        '(Windows: <code>python server\\serve.py</code>), then visit <a href="http://127.0.0.1:8765" style="color:var(--accent)">http://127.0.0.1:8765</a>. ' +
+        'Or use the live site: <a href="https://opencourseware.adityanair.tech" style="color:var(--accent)">opencourseware.adityanair.tech</a>.</p></div>';
     }
   </script>
   <script type="module" src="/assets/js/app.js"></script>

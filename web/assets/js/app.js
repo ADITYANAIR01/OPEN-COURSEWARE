@@ -9,6 +9,7 @@ import { toast, crumbsHTML, dispName } from "./ui.js";
 import * as views from "./views.js";
 import { cleanupWatch } from "./player.js";
 import { closeNotes } from "./notes.js";
+import { initSync } from "./sync.js";
 
 const $ = (s) => document.querySelector(s);
 const viewEl = $("#view"), chipBar = $("#chipBar"), statsEl = $("#libStats"), searchInput = $("#searchInput"), deviceBadgeEl = $("#deviceBadge");
@@ -27,6 +28,9 @@ const routes = [
 function renderRoute() {
   cleanupWatch(); closeNotes(); hideSuggest();
   const hash = location.hash || "#/";
+  // Navigating via chips/links resets the masthead search (the #/search view
+  // keeps its own ?q= in the URL, so only clear when leaving for elsewhere).
+  if (searchInput && !hash.startsWith("#/search")) searchInput.value = "";
   for (const r of routes) { const m = hash.match(r.re); if (m) return paint(r.run(m)); }
   paint(views.renderHome());
 }
@@ -41,12 +45,29 @@ function paint(out) {
 }
 
 // ---------- chip bar + footer stats ----------
+// The chip bar scrolls horizontally (12 topics + actions overflow on most
+// widths); scrollbar is hidden, so fade whichever edge still has content
+// beyond it, and keep the active chip scrolled into view on route change.
+function updateChipFade() {
+  if (!chipBar) return;
+  const max = chipBar.scrollWidth - chipBar.clientWidth;
+  chipBar.classList.toggle("fade-l", chipBar.scrollLeft > 4);
+  chipBar.classList.toggle("fade-r", max > 4 && chipBar.scrollLeft < max - 4);
+}
+function scrollActiveChip() {
+  const a = chipBar?.querySelector(".chip.active");
+  if (!a) return;
+  const left = a.offsetLeft - 20, view = chipBar.clientWidth;
+  if (left < chipBar.scrollLeft || left + a.offsetWidth > chipBar.scrollLeft + view)
+    chipBar.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+}
 function renderChrome() {
   const hash = location.hash || "#/";
   const activeId = (hash.match(/^#\/topic\/([\w-]+)/) || [])[1];
+  const doneN = completedWatched().length, wipN = inProgress().length;
   chipBar.innerHTML = `
     <a class="chip ${hash === "#/" || hash === "" ? "active" : ""}" href="#/">🏠 Home</a>
-    <a class="chip ${hash.startsWith("#/progress") ? "active" : ""}" href="#/progress">📊 My progress <span class="faint">${inProgress().length}/${completedWatched().length}</span></a>
+    <a class="chip ${hash.startsWith("#/progress") ? "active" : ""}" href="#/progress" title="${doneN} completed · ${wipN} in progress">📊 My progress <span class="faint">${doneN} done · ${wipN} in progress</span></a>
     <button class="chip accent" id="chipSurprise">🎲 Surprise me</button>
     <span class="chip-sep"></span>
     ${topics().map((t) => {
@@ -57,6 +78,7 @@ function renderChrome() {
   const lib = libraryStats();
   if (statsEl) statsEl.textContent = `💾 ${lib.files} files · ${fmtBytes(lib.bytes)} · ${lib.videos} videos · catalog v${state.catalog?.version || "?"} · ${state.catalog?.updated || ""}`;
   if (deviceBadgeEl) deviceBadgeEl.textContent = `🖥 ${deviceName()}`;
+  updateChipFade(); scrollActiveChip();
 }
 const encId = encodeURIComponent;
 
@@ -154,7 +176,7 @@ function surpriseMe() {
 function showLoadError(err) {
   viewEl.innerHTML = `<div class="empty"><div class="big">⚠️</div><h2>Couldn't load the library data</h2>
     <p class="muted small mt1">The request to <b>${location.origin}</b> failed (${String(err?.message || err).replace(/</g, "&lt;")}).</p>
-    <p class="muted small mt1">Start the server from this folder with <span class="mono">python3 server/serve.py --port 8765</span>, then open <a href="http://127.0.0.1:8765" style="color:var(--accent)">http://127.0.0.1:8765</a>.</p>
+    <p class="muted small mt1">Start the server from this folder with <span class="mono">python server/serve.py --port 8765</span> (Windows: <span class="mono">python server\\serve.py</span>), then open <a href="http://127.0.0.1:8765" style="color:var(--accent)">http://127.0.0.1:8765</a> — or use the live site at <a href="https://opencourseware.adityanair.tech">opencourseware.adityanair.tech</a>.</p>
     <p class="mt2"><button class="btn btn-primary" onclick="location.reload()">↻ Try again</button></p></div>`;
   if (statsEl) statsEl.textContent = "library not loaded — see above";
 }
@@ -162,7 +184,8 @@ function showLoadError(err) {
 // ---------- boot ----------
 function bind() {
   fitPlaceholder();
-  window.addEventListener("resize", fitPlaceholder);
+  window.addEventListener("resize", () => { fitPlaceholder(); updateChipFade(); });
+  chipBar?.addEventListener("scroll", updateChipFade, { passive: true });
   window.addEventListener("hashchange", renderRoute);
   window.addEventListener("ocw:progress", renderChrome);
   searchInput?.addEventListener("input", () => showSuggest(searchInput.value));
@@ -210,5 +233,8 @@ async function boot() {
   }
   renderChrome();
   renderRoute();
+  // Optional cross-device sync: inert without /sync-config.json + token.
+  // If a pull merged remote progress in, re-render once with the merged state.
+  initSync().then((pulled) => { if (pulled) renderRoute(); }).catch(() => {});
 }
 boot();

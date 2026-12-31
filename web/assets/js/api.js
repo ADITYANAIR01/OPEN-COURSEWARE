@@ -28,6 +28,7 @@ export const api = {
   health: () => getJSON("/api/health"),
   catalog: () => getJSON("/catalog.json"),
   manifest: (fresh = false) => getJSON("/manifest.json" + (fresh ? "?fresh=1" : "")),
+  captions: () => getJSON("/captions.json"), // video path -> [subtitle paths]; committed artifact, dual-mode
   rescan: () => getJSON("/api/rescan", { method: "POST" }), // local mode only
 };
 

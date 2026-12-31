@@ -25,6 +25,11 @@ scripts/thumbs.sh
 
 Open **http://127.0.0.1:8765** — that's the whole setup.
 
+**Windows (PowerShell):** `python server\serve.py` runs the same hub; script twins
+live at `scripts\refresh.ps1`, `scripts\extract.ps1`, `scripts\thumbs.ps1`. No
+bash/WSL needed. The live cloud build is at
+**https://opencourseware.adityanair.tech** (full 7.57 GB library; needs no local media).
+
 ## What's inside
 
 | Path | Purpose |
