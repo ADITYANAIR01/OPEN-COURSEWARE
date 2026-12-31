@@ -299,6 +299,67 @@ export function renderWatch(path) {
 }
 
 // ---------- DOC ----------
+// PDF viewer: vendored pdf.js (web/assets/vendor/pdfjs/, Apache-2.0) with
+// lazy per-page rendering (IntersectionObserver) so 300-page textbooks stay
+// fluid. Falls back to the browser's native iframe viewer on any failure.
+async function mountPdf(el, f) {
+  const host = el.querySelector("#pdfHost");
+  if (!host) return;
+  const info = el.querySelector("#pdfInfo"), pageLbl = el.querySelector("#pdfPage");
+  const fallback = () => {
+    if (host.isConnected) host.innerHTML = `<iframe class="docframe" src="${mediaUrl(f.path)}" title="${esc(f.name)}"></iframe>`;
+  };
+  let pdfjs;
+  try { pdfjs = await import("/assets/vendor/pdfjs/pdf.min.mjs"); } catch { fallback(); return; }
+  pdfjs.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdfjs/pdf.worker.min.mjs";
+  let doc;
+  try { doc = await pdfjs.getDocument({ url: mediaUrl(f.path) }).promise; } catch { fallback(); return; }
+  if (!host.isConnected) return;
+  info.textContent = `${doc.numPages} pages · scroll to read (pages render as you approach them)`;
+  const first = await doc.getPage(1);
+  const baseVp = first.getViewport({ scale: 1 });
+  host.innerHTML = "";
+  const holders = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const d = document.createElement("div");
+    d.className = "pdf-page";
+    d.dataset.page = String(i);
+    d.style.aspectRatio = `${baseVp.width} / ${baseVp.height}`;
+    host.appendChild(d);
+    holders.push(d);
+  }
+  const renderPage = async (n) => {
+    const holder = holders[n - 1];
+    if (!holder || holder.dataset.done) return;
+    holder.dataset.done = "1";
+    try {
+      const page = await doc.getPage(n);
+      const w = holder.clientWidth || host.clientWidth || 800;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const vp = page.getViewport({ scale: (w * dpr) / baseVp.width });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.floor(vp.width);
+      canvas.height = Math.floor(vp.height);
+      holder.replaceChildren(canvas);
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+    } catch { holder.textContent = `Page ${n} failed to render`; }
+  };
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { renderPage(Number(e.target.dataset.page)); io.unobserve(e.target); }
+  }, { rootMargin: "900px" });
+  holders.forEach((h) => io.observe(h));
+  let cur = 1;
+  const go = (n) => {
+    cur = Math.max(1, Math.min(doc.numPages, n));
+    if (pageLbl) pageLbl.textContent = `page ${cur}/${doc.numPages}`;
+    holders[cur - 1]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    renderPage(cur);
+  };
+  if (pageLbl) pageLbl.textContent = `page 1/${doc.numPages}`;
+  el.querySelector("#pdfPrev")?.addEventListener("click", () => go(cur - 1));
+  el.querySelector("#pdfNext")?.addEventListener("click", () => go(cur + 1));
+}
+
 export function renderDoc(path) {
   const f = state.byPath.get(path) || null;
   if (!f) return { title: "Not found", crumbs: [{ label: "Home", href: "#/" }], html: emptyState("📄", "File not found", "It may still be downloading.") };
@@ -310,7 +371,11 @@ export function renderDoc(path) {
       <button class="btn btn-sm" data-doc-done="${enc(f.path)}">✔ Toggle complete</button>
       <button class="btn btn-sm btn-ghost" id="docNotesBtn">📝 Notes</button></div>`;
   const mount = (el) => { mountDocDone(el); el.querySelector("#docNotesBtn")?.addEventListener("click", () => toggleNotes(f.path)); };
-  if (f.kind === "pdf") return { title: dispName(f), crumbs, html: `${tools}<iframe class="docframe" src="${mediaUrl(f.path)}" title="${esc(f.name)}"></iframe>`, mount };
+  if (f.kind === "pdf") return {
+    title: dispName(f), crumbs,
+    html: `${tools}<div class="row wrap mb2"><span class="muted small" id="pdfInfo">Loading PDF…</span><span class="grow"></span><button class="btn btn-sm" id="pdfPrev">← Prev</button><button class="btn btn-sm" id="pdfNext">Next →</button><span class="muted small" id="pdfPage"></span></div><div class="pdf-host" id="pdfHost"></div>`,
+    mount(el) { mount(el); mountPdf(el, f); },
+  };
   if (["html", "htm"].includes(f.ext)) return { title: dispName(f), crumbs, html: `${tools}<iframe class="docframe" sandbox="allow-scripts allow-modals" src="${mediaUrl(f.path)}" title="${esc(f.name)}"></iframe>`, mount };
   if (f.kind === "image") return { title: dispName(f), crumbs, html: `${tools}<img src="${mediaUrl(f.path)}" alt="${esc(f.name)}" style="border-radius:16px;border:1px solid var(--line)">`, mount };
   if (isTexty(f) && f.size < 3000000) return {
@@ -410,6 +475,14 @@ export function renderProgress() {
       <span class="pk">${t.icon || "📚"}</span>
       <div class="pm"><div class="pt">${esc(t.name)}</div><div class="ps">${st.doneVideos}/${st.videos || 0} videos done · ${st.docs} docs · ${st.online} online</div></div>
       <span class="pbar"><i style="width:${st.pct}%"></i></span><span class="pp">${st.pct}%</span></a>`).join("");
+  // Download-status: catalog "downloaded" resources with zero files in the
+  // manifest (expected counts aren't catalogued — presence is the signal).
+  const missing = topics().flatMap((t) => (t.resources || [])
+    .filter((r) => r.access === "downloaded" && r.localPath && !filesUnder(r.localPath).length)
+    .map((r) => ({ t, r })));
+  const missingHTML = missing.length ? `<div class="heat-card"><h3>⬇ Downloaded in catalog, absent in library (${missing.length})</h3>
+    <p class="muted small mt1">These resources are catalogued as downloaded but have no files in the current library index — fetch them (see docs/SOURCES.md) or ignore if this deployment is cloud-only.</p>
+    ${missing.map(({ t, r }) => `<div class="prow3"><span class="pk">⬇</span><div class="pm"><div class="pt">${esc(r.title)}</div><div class="ps">${esc(t.name)} · ${esc(r.provider)} · <span class="mono">${esc(r.localPath)}</span></div></div><a class="btn btn-sm btn-ghost" href="#/topic/${enc(t.id)}">Open topic</a></div>`).join("")}</div>` : "";
   return {
     title: "My progress", crumbs: [{ label: "Home", href: "#/" }, { label: "My progress" }],
     html: `<h1 style="font-size:34px">My progress</h1>
@@ -427,7 +500,8 @@ export function renderProgress() {
       <button class="ptab" data-tab="done">Completed (${done.length})</button>
       <button class="ptab" data-tab="topic">By topic</button>
     </div>
-    <div data-pane="in">${rowsIn}</div><div data-pane="done" class="hidden">${rowsDone}</div><div data-pane="topic" class="hidden">${rowsTopic}</div>`,
+    <div data-pane="in">${rowsIn}</div><div data-pane="done" class="hidden">${rowsDone}</div><div data-pane="topic" class="hidden">${rowsTopic}</div>
+    ${missingHTML}`,
     mount(el) {
       el.querySelectorAll(".ptab").forEach((tab) => tab.addEventListener("click", () => {
         el.querySelectorAll(".ptab").forEach((x) => x.classList.remove("active")); tab.classList.add("active");

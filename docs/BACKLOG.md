@@ -12,14 +12,14 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 
 ## Hub / UX
 - [x] Watch-stats page: per-topic time/completion heatmap from progress store (shipped in v2: KPIs + 18-week activity heatmap + streak + by-topic rows on #/progress)
-- [ ] pdf.js in-app for better PDF rendering + page navigation
+- [x] pdf.js in-app for better PDF rendering + page navigation — iter 20: vendored pdf.js 4.4.168, lazy canvas pages, pager, iframe fallback
 - [x] Subtitle track support for local videos (sidecar .vtt) — done iter 17 via data/captions.json (193/234 videos mapped from OCW leaf pages) + client-side SRT→VTT; fallback stem-match for the rest
 - [ ] Light-theme polish pass (contrast audit on badges/rings)
 - [x] Mobile player layout (playlist as bottom sheet) — iter 18: horizontal card strip ≤700px
 - [x] Keyboard help overlay (?) + shortcut customization — iter 18: `?` overlay shipped; customization remains parked (overrides not needed yet)
 - [x] "Surprise me" button: random unwatched video from anywhere in the library (done — home hero 🎲)
 - [x] Export/import progress as JSON (sidebar ⬇ Export / ⬆ Import with confirm — done)
-- [ ] Download-status panel in UI (needs a small bridge to Prism or manifest-diff heuristics: expected vs present files per resource)
+- [x] Download-status panel in UI (needs a small bridge to Prism or manifest-diff heuristics: expected vs present files per resource) — iter 20: `scripts/manifest-diff.py` (CLI/JSON, exit-code) + client-side missing-downloads panel on #/progress from catalog+manifest
 - [x] Offline PWA manifest + service worker (true offline app shell) — iter 18: manifest + network-first SW (shell/JSON cached as offline fallback; media never cached)
 - [x] Wire caption tracks into the player: library already ships 417 `.vtt` + 208 `.srt` sidecars (MIT courses) — add `<track>` to `<video>` and convert `.srt`→WebVTT (QA #8; done iter 17 — captions.json exact-pairing map + client-side SRT→VTT blob conversion, local & cloud parity)
 - [x] Sandbox mirrored-HTML doc iframes so OCW tracking scripts don't fire in-page (QA #11) — verified iter 18: doc HTML iframes carry `sandbox="allow-scripts allow-modals"`

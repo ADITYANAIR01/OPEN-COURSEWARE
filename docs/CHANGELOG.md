@@ -4,6 +4,17 @@ All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
 ## Improvement loop — 2026-12-31
 
+### Iteration 20 — pdf.js in-app viewer + download-status (manifest diff + progress panel)
+- **pdf.js viewer** (`web/assets/vendor/pdfjs/`, vendored 4.4.168, Apache-2.0):
+  lazy per-page canvas rendering via IntersectionObserver (900px prefetch),
+  prev/next pager, iframe fallback on any failure. 300-page textbooks stay
+  fluid; works local + cloud (assets ship in the web sync).
+- **`scripts/manifest-diff.py`**: catalog `downloaded` expectations vs manifest
+  presence per resource (exit 1 if any missing, `--json` supported). Current
+  committed manifest: 12/12 present ✓.
+- **Progress page download-status panel**: lists downloaded-catalog resources
+  with zero files in the current index (client-side from catalog+manifest).
+
 ### Iteration 19 — Thumbnails regenerated (234/234 unique) + manifest durations (234/234)
 Portable ffmpeg/ffprobe (gyan.dev essentials) used against the cloud library —
 no local media tree needed.
