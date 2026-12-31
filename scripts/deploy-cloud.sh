@@ -55,6 +55,10 @@ if [ -f data/captions.json ]; then
 else
   echo "  (no data/captions.json — skipping; run python3 server/scan.py where library/ exists)"
 fi
+if [ -f data/hls.json ]; then
+  aws s3 cp data/hls.json "s3://$WEB_BUCKET/hls.json" --region "$REGION" \
+    --content-type "application/json" --cache-control "public, max-age=300"
+fi
 
 if [ "$WEB_ONLY" -eq 0 ]; then
   echo "→ syncing thumbnails → s3://$LIB_BUCKET/thumb/ …"

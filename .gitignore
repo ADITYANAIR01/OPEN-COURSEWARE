@@ -23,3 +23,6 @@ cdk/outputs.json
 # Generated in CI from OcwcProgressStack outputs (public endpoint/client id,
 # but machine-generated — never commit a stale copy)
 web/sync-config.json
+
+# HLS renditions built by scripts/make-hls.py (regenerable; cloud copies in S3 hls/)
+hls-out/

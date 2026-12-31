@@ -4,6 +4,21 @@ All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
 ## Improvement loop — 2026-12-31
 
+### Iteration 22 — HLS pipeline proven end-to-end (Phase ⑤ stretch started)
+- **`scripts/make-hls.py`**: transcodes manifest videos (local or cloud source)
+  to single-rendition 360p HLS (libx264 ultrafast CRF28, 6 s segments),
+  `--upload` syncs to `s3://…-library/hls/<rel>/`, maintains `data/hls.json`
+  (video → HLS dir map). Resumable; `--all` converts the full library when run.
+- **Player**: `data/hls.json`-mapped videos prefer HLS — native (Safari) →
+  vendored hls.js 1.5.13 (MSE, `web/assets/vendor/`) → mp4 fallback on fatal
+  error; instance destroyed on navigation. Captions/resume/progress unchanged.
+- **Serving parity**: local `serve.py` `/hls/*` from `hls-out/` + `/hls.json`
+  alias; cloud `hls/*` CloudFront behavior → library bucket (CDK, deployed).
+  CI + `deploy-cloud.sh` sync `hls.json` like captions.
+- **Sample shipped**: Session 1.1.01 (44 s) transcoded + uploaded; live
+  verification: `master.m3u8` 200 (VOD, 5 segments), segment Range → 206 TS
+  sync bytes ✓. Full-library transcode remains a batch run (~234 videos).
+
 ### Iteration 21 — Content/ops batch: dataset pack, Khan/Saylor/R4DS catalog additions, quarterly review, startup helpers, monthly automation
 - **Dataset starter pack** (`scripts/fetch-datasets.py`): titanic/iris/tips/flights
   CSVs (73 KB) into `library/11-capstone-projects/datasets/` + scan-compatible

@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 LIB = ROOT / "library"
+HLS_ROOT = ROOT / "hls-out"  # scripts/make-hls.py output; cloud twin = S3 hls/ prefix
 CATALOG = ROOT / "catalog" / "catalog.json"
 sys.path.insert(0, str(ROOT / "server"))
 import scan  # noqa: E402  (local module)
@@ -69,6 +70,13 @@ class Handler(BaseHTTPRequestHandler):
             # build ships these exact paths as S3 artifacts (see web/assets/js/api.js).
             fresh = "fresh" in urllib.parse.parse_qs(u.query)
             return self._json_manifest(fresh)
+        if path == "/hls.json":
+            hl = ROOT / "data" / "hls.json"
+            if hl.is_file():
+                return self._json_file(hl)
+            return self._json({"generatedAt": 0, "hls": {}})
+        if path.startswith("/hls/"):
+            return self._hls_file(path[len("/hls/"):])
         if path.startswith("/media/"):
             return self._media(path[len("/media/"):])
         if path.startswith("/thumb/"):
@@ -181,6 +189,21 @@ class Handler(BaseHTTPRequestHandler):
                     remaining -= len(chunk)
         except (BrokenPipeError, ConnectionResetError):
             pass  # user navigated away mid-stream
+
+    def _hls_file(self, rel: str):
+        """HLS playlist/segments from hls-out/ (local twin of the S3 hls/
+        prefix behind CloudFront's hls/* behavior — same URL shape both modes)."""
+        f = self._safe(HLS_ROOT, rel)
+        if f is None:
+            return self._text(404, "Not found in hls-out/")
+        ctype = {".m3u8": "application/vnd.apple.mpegurl", ".ts": "video/mp2t"}.get(f.suffix.lower(), "application/octet-stream")
+        body = f.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "max-age=3600" if f.suffix.lower() == ".ts" else "no-cache")
+        self.end_headers()
+        self.wfile.write(body)
 
     def _thumb(self, rel: str):
         """Real thumbnail for a library video: a Quick-Look-extracted first frame,

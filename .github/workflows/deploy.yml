@@ -70,6 +70,8 @@ jobs:
             --content-type "application/json" --cache-control "public, max-age=300"
           aws s3 cp data/captions.json s3://adityanair-ocw-web/captions.json \
             --content-type "application/json" --cache-control "public, max-age=300"
+          aws s3 cp data/hls.json s3://adityanair-ocw-web/hls.json \
+            --content-type "application/json" --cache-control "public, max-age=300"
 
       - name: CloudFront invalidation
         run: |

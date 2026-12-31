@@ -29,10 +29,14 @@ export const api = {
   catalog: () => getJSON("/catalog.json"),
   manifest: (fresh = false) => getJSON("/manifest.json" + (fresh ? "?fresh=1" : "")),
   captions: () => getJSON("/captions.json"), // video path -> [subtitle paths]; committed artifact, dual-mode
+  hls: () => getJSON("/hls.json"), // video path -> HLS dir (scripts/make-hls.py); dual-mode like captions
   rescan: () => getJSON("/api/rescan", { method: "POST" }), // local mode only
 };
 
 export const mediaUrl = (p) => "/media/" + String(p).split("/").map(encodeURIComponent).join("/");
+// HLS playlist for a video dir (rel without extension): local serve.py hls-out/
+// route and the cloud hls/* CloudFront behavior share this exact shape.
+export const hlsUrl = (relDir) => "/hls/" + String(relDir).split("/").map(encodeURIComponent).join("/") + "/master.m3u8";
 // .png suffix = cloud-build parity: S3 mirrors data/thumbs/ 1:1 under thumb/, so
 // /thumb/<rel>.png hits the exact object key. serve.py strips the suffix locally.
 export const thumbUrl = (p) => "/thumb/" + String(p).split("/").map(encodeURIComponent).join("/") + ".png";

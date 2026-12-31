@@ -113,6 +113,18 @@ export class OcwcHubStack extends Stack {
           cachePolicy: CachePolicy.CACHING_OPTIMIZED,
           compress: true,
         },
+        // HLS renditions (Phase ⑤, scripts/make-hls.py → s3 hls/ prefix):
+        // segments are immutable; playlist must revalidate. CACHING_OPTIMIZED
+        // honors origin Cache-Control (upload sets max-age on .ts, short on .m3u8).
+        "hls/*": {
+          origin: S3BucketOrigin.withOriginAccessControl(libraryBucket, {
+            originAccessControl: oac,
+          }),
+          viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+          allowedMethods: AllowedMethods.ALLOW_GET_HEAD,
+          cachePolicy: CachePolicy.CACHING_OPTIMIZED,
+          compress: false,
+        },
       },
     });
 

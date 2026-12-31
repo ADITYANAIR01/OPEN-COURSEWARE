@@ -16,17 +16,20 @@ export const state = {
   catalog: null,
   manifest: { files: [], topics: {}, fileCount: 0, totalBytes: 0 },
   captions: {}, // video library path -> [subtitle library paths] (data/captions.json)
+  hls: {}, // video library path -> HLS dir (data/hls.json, scripts/make-hls.py)
   byPath: new Map(),
   progress: loadProgress(),
 };
 
 export async function initState() {
-  const [c, m, cap] = await Promise.all([
+  const [c, m, cap, hl] = await Promise.all([
     api.catalog(),
     api.manifest(),
     api.captions().catch(() => ({ captions: {} })),
+    api.hls().catch(() => ({ hls: {} })),
   ]);
   state.captions = cap?.captions && typeof cap.captions === "object" ? cap.captions : {};
+  state.hls = hl?.hls && typeof hl.hls === "object" ? hl.hls : {};
   // Defensive: manifest paths are library/-relative. A catalog localPath may
   // still carry a "library/" prefix — normalize so resource→file matching works.
   for (const t of c?.topics || []) {
@@ -51,6 +54,7 @@ export function saveProgress() {
 }
 
 export const captionPathsFor = (path) => state.captions[path] || null;
+export const hlsFor = (path) => state.hls[path] || null;
 
 // ---------- topic / resource lookups ----------
 export const topics = () => [...(state.catalog?.topics || [])].sort((a, b) => (a.order || 0) - (b.order || 0));

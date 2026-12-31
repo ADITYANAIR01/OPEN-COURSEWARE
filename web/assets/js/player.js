@@ -1,20 +1,56 @@
 // Watch page (v2): theater player + Up Next cards rail, per-lecture ✔, notes drawer.
 
-import { state, videosUnder, fileProgress, markFile, fmtTime, captionPathsFor } from "./state.js";
-import { mediaUrl, ytEmbed } from "./api.js";
+import { state, videosUnder, fileProgress, markFile, fmtTime, captionPathsFor, hlsFor } from "./state.js";
+import { mediaUrl, ytEmbed, hlsUrl } from "./api.js";
 import { toast, dispName, esc, thumbImg } from "./ui.js";
 import { toggleNotes } from "./notes.js";
 
 let current = null;
+let activeHls = null; // hls.js instance, destroyed on cleanup
 const dirOf = (p) => p.slice(0, p.lastIndexOf("/"));
 const stemOf = (p) => p.split("/").pop().replace(/\.[a-z0-9]+$/i, "");
 const thumbGrad = (seed, i = 0) => { let h = (i * 67) % 360; for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) % 360; h = (h + i * 47) % 360; return `background:linear-gradient(135deg,hsl(${h} 60% 26%),hsl(${(h + 60) % 360} 65% 14%))`; };
 
 export function cleanupWatch() {
+  try { activeHls?.destroy(); } catch { /* gone */ }
+  activeHls = null;
   if (!current) return;
   try { current.save?.(); } catch { /* gone */ }
   if (current.keyHandler) document.removeEventListener("keydown", current.keyHandler);
   current = null;
+}
+
+// HLS sources (Phase ⑤): data/hls.json maps some videos to HLS dirs built by
+// scripts/make-hls.py. Native HLS (Safari) → vendored hls.js (MSE) → mp4.
+let hlsJsPromise = null;
+function loadHlsJs() {
+  if (window.Hls) return Promise.resolve(window.Hls);
+  hlsJsPromise ??= new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "/assets/vendor/hls.min.js";
+    s.onload = () => res(window.Hls);
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+  return hlsJsPromise;
+}
+async function attachHls(video, relDir, mp4Path) {
+  const src = hlsUrl(relDir);
+  const fallback = () => { video.src = mediaUrl(mp4Path); };
+  try {
+    if (video.canPlayType("application/vnd.apple.mpegurl")) { video.src = src; return; }
+    const Hls = await loadHlsJs();
+    if (!Hls?.isSupported()) throw new Error("HLS unsupported");
+    const h = new Hls();
+    activeHls = h;
+    h.on(Hls.Events.ERROR, (_e, data) => {
+      if (data?.fatal) { try { h.destroy(); } catch { /* gone */ } activeHls = null; fallback(); }
+    });
+    h.loadSource(src);
+    h.attachMedia(video);
+  } catch {
+    fallback();
+  }
 }
 // Captions come from data/captions.json (built by scan.py from the OCW leaf
 // pages, which name the exact mp4 + caption file per lecture — 193/234
@@ -121,7 +157,9 @@ export function mountWatch(el, file, own) {
   const video = el.querySelector("#vplayer"), shell = el.querySelector("#vshell");
   const doneBtn = el.querySelector("#doneBtn"), streamBtn = el.querySelector("#streamBtn");
   let streaming = false, lastSave = 0, doneToasted = !!fileProgress(file.path)?.done;
-  video.src = mediaUrl(file.path);
+  const hlsRel = hlsFor(file.path);
+  if (hlsRel) attachHls(video, hlsRel, file.path); // async; falls back to mp4
+  else video.src = mediaUrl(file.path);
   addTracks(video, file.path); // async: SRT conversion / track wiring
 
   const save = () => { if (streaming || !video.duration) return; markFile(file.path, { t: video.currentTime, dur: video.duration }); lastSave = Date.now(); };
