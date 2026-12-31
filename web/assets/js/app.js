@@ -10,6 +10,7 @@ import * as views from "./views.js";
 import { cleanupWatch } from "./player.js";
 import { closeNotes } from "./notes.js";
 import { initSync } from "./sync.js";
+import { mountAuth } from "./auth.js";
 
 const $ = (s) => document.querySelector(s);
 const viewEl = $("#view"), chipBar = $("#chipBar"), statsEl = $("#libStats"), searchInput = $("#searchInput"), deviceBadgeEl = $("#deviceBadge");
@@ -126,6 +127,35 @@ function goSearch() {
   searchInput.blur();
 }
 
+// ---------- keyboard help overlay (?) ----------
+function showKeyboardHelp() {
+  document.querySelector(".modal-backdrop")?.remove();
+  const rows = [
+    ["<kbd>/</kbd>", "Focus search"],
+    ["<kbd>Space</kbd> / <kbd>K</kbd>", "Play / pause (watch page)"],
+    ["<kbd>←</kbd> <kbd>→</kbd>", "Seek ∓ 5 seconds"],
+    ["<kbd>J</kbd> / <kbd>L</kbd>", "Seek ∓ 10 seconds"],
+    ["<kbd>F</kbd>", "Fullscreen player"],
+    ["<kbd>N</kbd> / <kbd>P</kbd>", "Next / previous lecture"],
+    ["<kbd>M</kbd>", "Toggle lecture complete"],
+    ["<kbd>X</kbd>", "Notes drawer"],
+    ["<kbd>↑</kbd> <kbd>↓</kbd> + <kbd>Enter</kbd>", "Search suggestions"],
+    ["<kbd>Esc</kbd>", "Close dialog / suggestions"],
+  ].map(([k, v]) => `<div class="row between" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${k}</span><span class="muted small">${v}</span></div>`).join("");
+  const wrap = document.createElement("div");
+  wrap.className = "modal-backdrop";
+  wrap.innerHTML = `<div class="modal-card" role="dialog" aria-label="Keyboard shortcuts">
+    <h2 style="font-size:20px">⌨️ Keyboard shortcuts</h2>
+    <div class="mt2">${rows}</div>
+    <div class="mt3"><button class="btn btn-primary btn-sm" id="kbdClose">Done</button></div></div>`;
+  document.body.appendChild(wrap);
+  const close = () => wrap.remove();
+  wrap.querySelector("#kbdClose").addEventListener("click", close);
+  wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
+  wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  wrap.querySelector("#kbdClose").focus();
+}
+
 // ---------- actions ----------
 async function rescan() {
   const btn = $("#rescanBtn"); if (btn) btn.textContent = "…";
@@ -201,8 +231,11 @@ function bind() {
   $("#searchGo")?.addEventListener("click", goSearch);
   document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) hideSuggest(); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && !/input|textarea/i.test(document.activeElement?.tagName || "")) { e.preventDefault(); searchInput?.focus(); }
+    if (/input|textarea/i.test(document.activeElement?.tagName || "")) return;
+    if (e.key === "/") { e.preventDefault(); searchInput?.focus(); }
+    else if (e.key === "?") { e.preventDefault(); showKeyboardHelp(); }
   });
+  mountAuth($("#accountBtn"));
   $("#surpriseBtn")?.addEventListener("click", surpriseMe);
   $("#rescanBtn")?.addEventListener("click", rescan);
   // Cloud build (S3 + CloudFront static): no server to rescan — the manifest is a
@@ -224,6 +257,9 @@ function bind() {
 }
 async function boot() {
   if (location.protocol === "file:") return; // inline hint already shown
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  }
   bind();
   try {
     await initState();

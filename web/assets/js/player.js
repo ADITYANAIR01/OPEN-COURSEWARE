@@ -104,7 +104,7 @@ export function mountWatch(el, file, own) {
       </div>
       <div class="kbd-hints">
         <span><kbd>space</kbd> play</span><span><kbd>←</kbd><kbd>→</kbd> ±5s</span><span><kbd>J</kbd><kbd>L</kbd> ±10s</span>
-        <span><kbd>F</kbd> fullscreen</span><span><kbd>N</kbd>/<kbd>P</kbd> next/prev</span><span><kbd>M</kbd> done</span><span><kbd>X</kbd> notes</span>
+        <span><kbd>F</kbd> fullscreen</span><span><kbd>N</kbd>/<kbd>P</kbd> next/prev</span><span><kbd>M</kbd> done</span><span><kbd>X</kbd> notes</span><span><kbd>?</kbd> all shortcuts</span>
       </div>
     </div>
     <aside class="upnext" aria-label="Up next">

@@ -4,6 +4,34 @@ All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
 ## Improvement loop — 2026-12-31
 
+### Iteration 18 — Phase ③ completed (sign-in UI + authenticated smoke), Phase ④ guardrails, UX batch (PWA, keyboard help, mobile playlist)
+- **Push + CI:** Iterations 17/17b pushed; CI green (merge tests gate) and the
+  live site now serves `captions.json` (193 mapped) + CI-generated
+  `sync-config.json`. Verified live.
+- **Handler bug caught by smoke:** authenticated calls returned Lambda 404 —
+  the handler read REST/v1 `event.httpMethod`, but HTTP APIs use payload
+  format 2.0 (`requestContext.http.method`). Fixed + redeployed.
+- **Phase ④ guardrails in `OcwcProgressStack`:** SNS `Alerts` topic, Lambda
+  Errors alarm, API 5xx alarm, $25/mo budget (80% actual / 100% forecasted →
+  SNS; alert-only budgets are free). Subscribe an email with
+  `aws sns subscribe --topic-arn <AlertsTopicArn> --protocol email
+  --notification-endpoint you@…` (confirm via inbox).
+- **Sign-in UI** (`web/assets/js/auth.js`): zero-dependency Cognito REST
+  (sign-up → email confirm → USER_PASSWORD_AUTH → refresh-on-expiry/401);
+  masthead 👤 button + modal; pool client now allows SRP **and**
+  USER_PASSWORD_AUTH (SPA-transit tradeoff documented in stack; SRP-only
+  before any real user base). `sync.js` refactored onto `getIdToken()`
+  with one refresh-retry on 401; listens for `ocw:signed-in`.
+- **Authenticated smoke (real round-trip):** throwaway pool user → sign-in →
+  GET empty → PUT 2 entries (`srvTs` stamped ✓) → GET reflects → oversize
+  PUT → 413 ✓ → REFRESH_TOKEN_AUTH ✓ → user + items deleted (verified 0 left).
+- **UX batch:** PWA app shell (`web/manifest.webmanifest`, `icon.svg`,
+  network-first `sw.js` — media never cached, registered in `app.js`);
+  keyboard-help overlay (`?` key) + player hints; mobile Up Next becomes a
+  horizontal card strip (bottom-sheet style ≤700 px). Verified already-done
+  and checked off: progress heatmap/KPIs/by-topic (v2), sandboxed mirrored-HTML
+  doc iframes (QA #11).
+
 ### Iteration 17 — Windows/local-run fixes + caption wiring + UX quick wins + AWS Phase ③ backend (merge, sync stack, client)
 Done on the Windows workstation (no `library/`, no AWS CLI — live S3/CloudFront used as the media source of truth for verification).
 

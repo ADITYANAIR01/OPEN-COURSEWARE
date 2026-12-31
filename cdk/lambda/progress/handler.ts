@@ -30,13 +30,17 @@ const TABLE = process.env.PROGRESS_TABLE || "";
 const ddb = new DynamoDBClient({});
 
 interface ApiEvent {
+  // HTTP API payload format 2.0: method/path live under requestContext.http;
+  // there is NO top-level httpMethod (that's REST/v1 — reading it here once
+  // made every authenticated call 404; caught by the smoke test).
   requestContext?: {
+    http?: { method?: string; path?: string };
     authorizer?: {
       jwt?: { claims?: Record<string, string> };
       claims?: Record<string, string>;
     };
   };
-  httpMethod?: string;
+  httpMethod?: string; // REST/v1 fallback, kept for local/unit invocation
   rawPath?: string;
   body?: string | null;
   isBase64Encoded?: boolean;
@@ -92,7 +96,7 @@ async function loadOne(sub: string, sk: string): Promise<Record<string, unknown>
 export async function handler(event: ApiEvent) {
   const sub = userId(event);
   if (!sub) return json(401, { error: "unauthorized" });
-  const method = (event.httpMethod || "").toUpperCase();
+  const method = (event.requestContext?.http?.method || event.httpMethod || "").toUpperCase();
   const now = Date.now();
 
   try {

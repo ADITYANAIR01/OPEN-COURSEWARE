@@ -27,6 +27,10 @@ import {
 import { HttpUserPoolAuthorizer } from "aws-cdk-lib/aws-apigatewayv2-authorizers";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import { CfnStage } from "aws-cdk-lib/aws-apigatewayv2";
+import { Topic } from "aws-cdk-lib/aws-sns";
+import { SnsAction } from "aws-cdk-lib/aws-cloudwatch-actions";
+import { Alarm, ComparisonOperator, Metric, TreatMissingData } from "aws-cdk-lib/aws-cloudwatch";
+import { CfnBudget } from "aws-cdk-lib/aws-budgets";
 import { Construct } from "constructs";
 
 export interface OcwcProgressStackProps extends StackProps {
@@ -90,7 +94,11 @@ export class OcwcProgressStack extends Stack {
       userPool: pool,
       userPoolClientName: "ocw-hub-spa",
       generateSecret: false,
-      authFlows: { userSrp: true },
+      // SRP stays enabled; USER_PASSWORD_AUTH added so the zero-build SPA can
+      // sign in over TLS directly to Cognito without bundling an SDK. Tradeoff
+      // (personal project): password transits TLS to AWS only, never stored;
+      // revisit SRP-only before any real user base (see BACKLOG ③).
+      authFlows: { userSrp: true, userPassword: true },
       accessTokenValidity: Duration.hours(1),
       idTokenValidity: Duration.hours(1),
       refreshTokenValidity: Duration.days(30),
@@ -146,6 +154,73 @@ export class OcwcProgressStack extends Stack {
       cfnStage.addPropertyOverride("DefaultRouteSettings.ThrottlingRateLimit", 20);
     }
 
+    // ── Guardrails (Phase ④) ───────────────────────────────────────────────
+    // One SNS topic receives alarm + budget notifications. Subscribe an email
+    // with: aws sns subscribe --topic-arn <AlertsTopicArn> --protocol email
+    // --notification-endpoint you@example.com (then confirm via inbox link).
+    const alerts = new Topic(this, "Alerts", { displayName: "ocw-alerts" });
+
+    new Alarm(this, "LambdaErrorsAlarm", {
+      alarmDescription: "Progress-sync Lambda errors (>0 in 5 min)",
+      metric: new Metric({
+        namespace: "AWS/Lambda",
+        metricName: "Errors",
+        dimensionsMap: { FunctionName: fn.functionName },
+        statistic: "Sum",
+        period: Duration.minutes(5),
+      }),
+      threshold: 1,
+      comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+      evaluationPeriods: 1,
+      treatMissingData: TreatMissingData.IGNORE,
+    }).addAlarmAction(new SnsAction(alerts));
+
+    new Alarm(this, "Api5xxAlarm", {
+      alarmDescription: "Progress API 5xx responses (>=5 in 5 min)",
+      metric: new Metric({
+        namespace: "AWS/ApiGatewayV2",
+        metricName: "5xx",
+        dimensionsMap: { ApiId: api.apiId },
+        statistic: "Sum",
+        period: Duration.minutes(5),
+      }),
+      threshold: 5,
+      comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+      evaluationPeriods: 1,
+      treatMissingData: TreatMissingData.IGNORE,
+    }).addAlarmAction(new SnsAction(alerts));
+
+    // $25/mo account budget (alert-only budgets are free). Actual spend at
+    // personal scale is ~$1/mo; this is a runaway-cost tripwire, not a meter.
+    new CfnBudget(this, "MonthlyBudget", {
+      budget: {
+        budgetName: "ocw-monthly-25",
+        budgetLimit: { amount: 25, unit: "USD" },
+        budgetType: "COST",
+        timeUnit: "MONTHLY",
+      },
+      notificationsWithSubscribers: [
+        {
+          notification: {
+            notificationType: "ACTUAL",
+            comparisonOperator: "GREATER_THAN",
+            threshold: 80,
+            thresholdType: "PERCENTAGE",
+          },
+          subscribers: [{ subscriptionType: "SNS", address: alerts.topicArn }],
+        },
+        {
+          notification: {
+            notificationType: "FORECASTED",
+            comparisonOperator: "GREATER_THAN",
+            threshold: 100,
+            thresholdType: "PERCENTAGE",
+          },
+          subscribers: [{ subscriptionType: "SNS", address: alerts.topicArn }],
+        },
+      ],
+    });
+
     new CfnOutput(this, "ProgressApiUrl", {
       value: api.apiEndpoint ?? "",
       description: "Base URL; SPA calls {endpoint}/progress with a Cognito ID token",
@@ -153,5 +228,6 @@ export class OcwcProgressStack extends Stack {
     new CfnOutput(this, "UserPoolId", { value: pool.userPoolId });
     new CfnOutput(this, "UserPoolClientId", { value: client.userPoolClientId });
     new CfnOutput(this, "ProgressTableName", { value: table.tableName });
+    new CfnOutput(this, "AlertsTopicArn", { value: alerts.topicArn });
   }
 }

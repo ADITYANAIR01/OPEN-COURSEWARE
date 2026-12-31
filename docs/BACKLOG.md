@@ -11,18 +11,18 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 - [ ] R-track supplement: 15.071 uses R; add a free R course (e.g., R for Data Science book) if demand shows
 
 ## Hub / UX
-- [ ] Watch-stats page: per-topic time/completion heatmap from progress store
+- [x] Watch-stats page: per-topic time/completion heatmap from progress store (shipped in v2: KPIs + 18-week activity heatmap + streak + by-topic rows on #/progress)
 - [ ] pdf.js in-app for better PDF rendering + page navigation
 - [x] Subtitle track support for local videos (sidecar .vtt) — done iter 17 via data/captions.json (193/234 videos mapped from OCW leaf pages) + client-side SRT→VTT; fallback stem-match for the rest
 - [ ] Light-theme polish pass (contrast audit on badges/rings)
-- [ ] Mobile player layout (playlist as bottom sheet)
-- [ ] Keyboard help overlay (?) + shortcut customization
+- [x] Mobile player layout (playlist as bottom sheet) — iter 18: horizontal card strip ≤700px
+- [x] Keyboard help overlay (?) + shortcut customization — iter 18: `?` overlay shipped; customization remains parked (overrides not needed yet)
 - [x] "Surprise me" button: random unwatched video from anywhere in the library (done — home hero 🎲)
 - [x] Export/import progress as JSON (sidebar ⬇ Export / ⬆ Import with confirm — done)
 - [ ] Download-status panel in UI (needs a small bridge to Prism or manifest-diff heuristics: expected vs present files per resource)
-- [ ] Offline PWA manifest + service worker (true offline app shell)
+- [x] Offline PWA manifest + service worker (true offline app shell) — iter 18: manifest + network-first SW (shell/JSON cached as offline fallback; media never cached)
 - [x] Wire caption tracks into the player: library already ships 417 `.vtt` + 208 `.srt` sidecars (MIT courses) — add `<track>` to `<video>` and convert `.srt`→WebVTT (QA #8; done iter 17 — captions.json exact-pairing map + client-side SRT→VTT blob conversion, local & cloud parity)
-- [ ] Sandbox mirrored-HTML doc iframes so OCW tracking scripts don't fire in-page (QA #11)
+- [x] Sandbox mirrored-HTML doc iframes so OCW tracking scripts don't fire in-page (QA #11) — verified iter 18: doc HTML iframes carry `sandbox="allow-scripts allow-modals"`
 - [x] UI polish bundle: clear/blur sidebar search on route change · stop sidebar topic-label truncation · mobile-drawer scrim/close affordance (QA #10; done iter 17 for the v2 masthead search — cleared on navigation; v2 has no sidebar labels/drawer, items now moot)
 - [x] Contrast pass: light `--text-faint`/`--offline` and dark `--text-faint` sit near/below WCAG AA for small text (QA #9; done iter 17 — dark `--faint` #74747e→#8b8b95 = 5.59:1 on panel ✓; light theme was removed in iter 13, so the light half is moot)
 - [x] Cloud-build polish: `index.html` no-JS fallback still says "run serve.py on 127.0.0.1:8765" — should point at the live URL (or be build-mode conditional) when served from S3/CloudFront (done iter 17 — fallback + load-error now link the live site and give Windows commands)
@@ -38,8 +38,8 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
 - [~] **AWS Pattern 2 deployment (CHOSEN Dec 2026)** per `docs/AWS-ARCHITECTURE.md` + `docs/AWS-RE-EVALUATION.md` — serverless S3+CloudFront+Lambda, ≈$1/mo.
   - [x] ① static+media: CDK stacks deployed — ACM cert ISSUED, alias live at `opencourseware.adityanair.tech`, OAC-locked web + library buckets, `media/*`/`thumb/*` origins (Range → 206 verified); library 6,642 objects / 7.57 GB + 234 thumbs synced via `scripts/deploy-cloud.sh`
   - [x] ② CI/CD+IaC: GitHub Actions OIDC workflow **green (run #3)** after trust-policy fix — GitHub's `sub` claim carries unique-ID suffixes (`repo:OWNER@123/REPO@456:ref:refs/heads/main`); policy now accepts suffixed + bare forms pinned to this repo's main. Every push → CDK deploy + S3 sync (web, catalog, manifest) + CloudFront invalidation
-  - [~] ③ Cognito+DynamoDB progress sync — **iter 17: backend + merge + client done; DEPLOYED 2026-12-31** via CDK (CLI profile `ocw`): endpoint `https://z7gkuq7bvd.execute-api.us-east-1.amazonaws.com`, pool `us-east-1_phootz2Wu`, unauthenticated probes → 401 ✓ (PITR/reserved-concurrency needed CLI follow-up — see CHANGELOG iter 17). **Remaining:** sign-in UI/token provisioning (store ID token as `ocw.sync.idToken`; refresh-on-401) + authenticated GET/PUT round-trip smoke
-  - [~] ④ guardrails — **done in iter 17 stack:** Lambda reserved-concurrency cap (2), API stage throttle (40/20), CORS locked to site origin, CI test gate. **Remaining:** $25 AWS Budget + anomaly detection, CloudWatch alarms (Lambda errors, S3 GetRequests, CF 5xx)
+  - [x] ③ Cognito+DynamoDB progress sync — **complete iter 18:** deployed 2026-12-31 (endpoint `https://z7gkuq7bvd.execute-api.us-east-1.amazonaws.com`); sign-in UI shipped (`auth.js`, USER_PASSWORD_AUTH + refresh); authenticated round-trip smoke passed (sign-in → GET → PUT w/ srvTs → GET → 413 oversize → refresh → cleanup verified). Handler payload-2.0 method bug found+fixed by the smoke.
+  - [~] ④ guardrails — **iter 18:** SNS alerts topic + Lambda Errors alarm + API 5xx alarm + $25 budget (80% actual/100% forecasted → SNS) deployed; reserved-concurrency cap, stage throttle, CORS lock, CI test gate from iter 17. **Remaining (manual):** subscribe an email to the Alerts topic (`aws sns subscribe … --protocol email`, confirm in inbox); S3 GetRequests-spike alarm (needs bucket request metrics enabled); Cost Anomaly Detection (console/account-level, optional)
   - [ ] ⑤ HLS stretch
   - [~] Frontend fixes: `/api/*` path-based routing → API GW origin (done iter 17 via dedicated API endpoint in `/sync-config.json`, not CloudFront path routing — avoids caching/auth conflicts on the distribution); `api.js` URL builders → CloudFront domain (already origin-relative ✓). Keep ffmpeg thumbnail path in `server/thumbs.py` working for CI-time thumb generation (backend shipped iter 17; CI-time generation not yet wired). (Pattern 1 Lightsail $12/mo remains the fallback staging box.)
 - [ ] Launchd/shortcut helper to start the server on login (optional)

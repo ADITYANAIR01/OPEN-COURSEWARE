@@ -3,17 +3,17 @@
 // Deliberately inert unless BOTH are present:
 //   1. /sync-config.json — {endpoint} written by CI from the CDK
 //      OcwcProgressStack outputs (absent locally / pre-Phase-③ deploys), and
-//   2. an ID token in localStorage "ocw.sync.idToken".
+//   2. a signed-in session (web/assets/js/auth.js manages the ID token in
+//      localStorage "ocw.sync.idToken", with refresh-on-expiry/401).
 // Signed-out = localStorage-only, exactly as before (no login wall — the
-// README's "no login" principle). A future sign-in UI only has to store the
-// ID token under that key; this module handles pull/merge/push from there.
-// On 401 (expired token) sync quietly disables itself — never blocks the app.
+// README's "no login" principle). This module handles pull/merge/push.
 //
 // Protocol (cdk/lambda/progress/handler.ts): GET /progress returns the full
 // store; PUT /progress accepts a ≤10 KB delta, entries merge per-entry LWW
 // with server receive-time tiebreak (web/assets/js/progress-merge.mjs).
 
 import { state, saveProgress } from "./state.js";
+import { getIdToken } from "./auth.js";
 import {
   mergeStores, sanitizeStore, diffSince, withoutTombstones, tombstonesOf,
   MAX_BODY_BYTES,
@@ -21,16 +21,15 @@ import {
 
 const LAST_KEY = "ocw.sync.lastTs";
 const TOMB_KEY = "ocw.sync.tombstones";
-const TOKEN_KEY = "ocw.sync.idToken";
 
 let cfg = null;
 let timer = null;
 let pushing = false;
 let retried = false;
+let bound = false;
 
 const getLS = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const setLS = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
-const token = () => getLS(TOKEN_KEY) || "";
 const lastTs = () => Number(getLS(LAST_KEY) || 0);
 
 function loadTombstones() {
@@ -42,11 +41,18 @@ function saveTombstones(t) {
 }
 
 async function req(method, body) {
-  const r = await fetch(cfg.endpoint.replace(/\/$/, "") + "/progress", {
+  const tok = await getIdToken();
+  if (!tok) throw new Error("sync: not signed in");
+  const call = (t) => fetch(cfg.endpoint.replace(/\/$/, "") + "/progress", {
     method,
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token()}` },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${t}` },
     body: body ? JSON.stringify(body) : undefined,
   });
+  let r = await call(tok);
+  if (r.status === 401) { // access token rotated/expired → refresh once
+    const fresh = await getIdToken(true);
+    if (fresh && fresh !== tok) r = await call(fresh);
+  }
   if (!r.ok) throw new Error(`sync ${method} → ${r.status}`);
   return r.json();
 }
@@ -101,17 +107,19 @@ function schedule(delay = 2500) {
   timer = setTimeout(() => { pushDelta().catch(() => {}); }, delay);
 }
 
-/** Boot hook (called from app.js). Resolves true if a pull merged remote
- *  state in (caller re-renders); false when sync is disabled/unavailable. */
-export async function initSync() {
-  if (typeof window === "undefined") return false;
+async function loadCfg() {
+  if (cfg) return cfg;
   try {
     const r = await fetch("/sync-config.json");
-    if (!r.ok) return false;
-    cfg = await r.json();
-  } catch { return false; }
-  if (!cfg?.endpoint || !token()) return false;
-  window.addEventListener("ocw:progress-saved", () => schedule());
+    if (r.ok) cfg = await r.json();
+  } catch { /* not configured */ }
+  return cfg;
+}
+
+/** Pull + push when signed in. Resolves true if a pull merged remote state. */
+async function syncNow() {
+  const c = await loadCfg();
+  if (!c?.endpoint || !(await getIdToken())) return false;
   try {
     await pull();
     retried = false;
@@ -120,4 +128,22 @@ export async function initSync() {
   } catch {
     return false; // local-only mode continues unaffected
   }
+}
+
+/** Boot hook (called from app.js). Resolves true if a pull merged remote
+ *  state in (caller re-renders); false when sync is disabled/unavailable. */
+export async function initSync() {
+  if (typeof window === "undefined") return false;
+  const c = await loadCfg();
+  if (!c?.endpoint) return false;
+  if (!bound) {
+    bound = true;
+    window.addEventListener("ocw:progress-saved", () => schedule());
+    window.addEventListener("ocw:signed-in", () => {
+      syncNow().then((pulled) => {
+        if (pulled) window.dispatchEvent(new CustomEvent("ocw:progress"));
+      }).catch(() => {});
+    });
+  }
+  return syncNow();
 }
