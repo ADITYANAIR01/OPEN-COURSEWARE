@@ -5,7 +5,7 @@ import {
   saveProgress, searchAll, inProgress, completedWatched, deviceName, setDeviceName,
 } from "./state.js";
 import { api } from "./api.js";
-import { toast, crumbsHTML, dispName } from "./ui.js";
+import { toast, crumbsHTML, dispName, esc } from "./ui.js";
 import * as views from "./views.js";
 import { cleanupWatch, getKeys } from "./player.js";
 import { closeNotes } from "./notes.js";
