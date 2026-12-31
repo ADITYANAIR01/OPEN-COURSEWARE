@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- OpenCourseware Hub — launchd user agent (macOS login starter).
+     Install: edit the two paths below, then
+       cp scripts/ocw-hub.plist ~/Library/LaunchAgents/
+       launchctl bootstrap gui/$UID ~/Library/LaunchAgents/ocw-hub.plist
+     Undo: launchctl bootout gui/$UID ~/Library/LaunchAgents/ocw-hub.plist -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.opencourseware.hub</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/python3</string>
+		<string>/path/to/OPEN-COURSEWARE/server/serve.py</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/path/to/OPEN-COURSEWARE</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/tmp/ocw-hub.log</string>
+	<key>StandardErrorPath</key>
+	<string>/tmp/ocw-hub.log</string>
+</dict>
+</plist>

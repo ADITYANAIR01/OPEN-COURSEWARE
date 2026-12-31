@@ -3,12 +3,12 @@
 Self-improvement loop: pick an item → implement → log in CHANGELOG → bump catalog version if data changed.
 
 ## Content
-- [ ] Auto-extract: after downloads finish, run `extract.sh` and verify lecture-note PDFs appear in browse views
-- [ ] Dataset starter pack: script to pull 3–5 small open CSVs (UCI/data.gov) into `library/11-capstone-projects/datasets/`
-- [ ] Evaluate OpenLearn / Saylor / OLI / Khan Academy for Excel + SQL video gaps (research watchlist in SOURCES.md)
-- [ ] Quarterly catalog review: 2027 course editions (CS50 2027, PL-300 updates, Pro Git 3e)
-- [ ] Subtitles/transcripts for MIT courses (OCW offers transcript PDFs — could fetch into materials)
-- [ ] R-track supplement: 15.071 uses R; add a free R course (e.g., R for Data Science book) if demand shows
+- [x] Auto-extract: after downloads finish, run `extract.sh` and verify lecture-note PDFs appear in browse views (verified iter 21: 516 materials/site PDFs in manifest)
+- [x] Dataset starter pack: script to pull 3–5 small open CSVs (UCI/data.gov) into `library/11-capstone-projects/datasets/` — iter 21: `scripts/fetch-datasets.py` (titanic/iris/tips/flights, seaborn-data) + manifest entries + catalog resource
+- [x] Evaluate OpenLearn / Saylor / OLI / Khan Academy for Excel + SQL video gaps (research watchlist in SOURCES.md) — iter 21: Khan SQL + Saylor Spreadsheets added; OpenLearn/OLI no better fit this cycle (SOURCES rows 23–24)
+- [x] Quarterly catalog review: 2027 course editions (CS50 2027, PL-300 updates, Pro Git 3e) — Dec 2026 review done iter 21 (CS50: no 2027 yet, 2026 through 2027-06-30; Pro Git 3e in progress); recurring via monthly automation
+- [x] Subtitles/transcripts for MIT courses (OCW offers transcript PDFs — could fetch into materials) — verified iter 21: 52 transcript files already in library (6.100L PDF+WebVTT pairs; 15.071 captions double as transcripts)
+- [x] R-track supplement: 15.071 uses R; add a free R course (e.g., R for Data Science book) if demand shows — iter 21: R4DS 2e (CC BY-NC-ND) added + "Plotting (R)" subtopic
 
 ## Hub / UX
 - [x] Watch-stats page: per-topic time/completion heatmap from progress store (shipped in v2: KPIs + 18-week activity heatmap + streak + by-topic rows on #/progress)
@@ -42,6 +42,6 @@ Self-improvement loop: pick an item → implement → log in CHANGELOG → bump 
   - [~] ④ guardrails — **iter 18:** SNS alerts topic + Lambda Errors alarm + API 5xx alarm + $25 budget (80% actual/100% forecasted → SNS) deployed; reserved-concurrency cap, stage throttle, CORS lock, CI test gate from iter 17. **Remaining (manual):** subscribe an email to the Alerts topic (`aws sns subscribe … --protocol email`, confirm in inbox); S3 GetRequests-spike alarm (needs bucket request metrics enabled); Cost Anomaly Detection (console/account-level, optional)
   - [ ] ⑤ HLS stretch
   - [~] Frontend fixes: `/api/*` path-based routing → API GW origin (done iter 17 via dedicated API endpoint in `/sync-config.json`, not CloudFront path routing — avoids caching/auth conflicts on the distribution); `api.js` URL builders → CloudFront domain (already origin-relative ✓). Keep ffmpeg thumbnail path in `server/thumbs.py` working for CI-time thumb generation (backend shipped iter 17; CI-time generation not yet wired). (Pattern 1 Lightsail $12/mo remains the fallback staging box.)
-- [ ] Launchd/shortcut helper to start the server on login (optional)
-- [ ] Manifest diff tool: catalog `localPath` expectations vs actual files → "missing downloads" report
-- [ ] Automation: monthly reminder task to re-run SOURCES watchlist checks
+- [x] Launchd/shortcut helper to start the server on login (optional) — iter 21: `scripts/start-hub.ps1` (+ Startup-folder shortcut trick) and `scripts/ocw-hub.plist` (launchd, edit paths then bootstrap)
+- [x] Manifest diff tool: catalog `localPath` expectations vs actual files → "missing downloads" report — iter 20: `scripts/manifest-diff.py` + progress-page panel
+- [x] Automation: monthly reminder task to re-run SOURCES watchlist checks — iter 21: cron automation `aut_2cb5e8766001fXTF5lTVR2i2w4` (1st monthly 09:00 IST, next 2027-01-01)

@@ -4,6 +4,26 @@ All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
 ## Improvement loop — 2026-12-31
 
+### Iteration 21 — Content/ops batch: dataset pack, Khan/Saylor/R4DS catalog additions, quarterly review, startup helpers, monthly automation
+- **Dataset starter pack** (`scripts/fetch-datasets.py`): titanic/iris/tips/flights
+  CSVs (73 KB) into `library/11-capstone-projects/datasets/` + scan-compatible
+  manifest entries (6,635 → 6,640 files). Catalog resource `starter-datasets`.
+- **Quarterly review (Dec 2026)** — catalog v2026.12.31-1 (61 → 65 resources,
+  coverage gaps: none): **Khan Academy Intro to SQL** (free, no-account start)
+  → SQL topic; **Saylor Spreadsheets** (free cert, account badged) → Excel;
+  **R for Data Science 2e** (CC BY-NC-ND, r4ds.hadley.nz) → Visualization +
+  new "Plotting (R)" subtopic it covers. CS50: no 2027 edition announced, 2026
+  runs through 2027-06-30 (notes updated). Pro Git 3e in progress at
+  progit3.com (2e stays canonical; note added). SOURCES.md rows 23–26 + review note.
+- **Verified already-shipped:** auto-extract (516 materials PDFs in manifest),
+  transcripts (52 files for 6.100L incl. PDF+WebVTT pairs; 15.071 captions
+  double as transcripts) — backlog items closed with evidence.
+- **Startup helpers:** `scripts/start-hub.ps1` (background start + browser;
+  shortcut-into-Startup trick documented) + `scripts/ocw-hub.plist` (launchd).
+- **Monthly automation** created (`aut_2cb5e8766001fXTF5lTVR2i2w4`, cron
+  1st-of-month 09:00 IST): re-runs SOURCES watchlist checks, manifest-diff,
+  merge tests; updates catalog/changelog when editions change. Next: 2027-01-01.
+
 ### Iteration 20 — pdf.js in-app viewer + download-status (manifest diff + progress panel)
 - **pdf.js viewer** (`web/assets/vendor/pdfjs/`, vendored 4.4.168, Apache-2.0):
   lazy per-page canvas rendering via IntersectionObserver (900px prefetch),

@@ -31,6 +31,12 @@ official archive collections), **no-login-or-paywall** for the learning content
 | 20 | MDN / The Odin Project / Chart.js / D3 / Ollama | web-dev reference & curricula, chart libs, local-LLM tool | docs/tools | official free / OSS | 2026 | online | 2026-12-29 |
 | 21 | data.gov / UCI ML Repo / NYC Open Data / Google Dataset Search | open datasets | datasets | open/public | 2026 | online | 2026-12-29 |
 | 22 | Kaggle | datasets + Learn micro-courses | platform | free, **account required** (badged) | 2026 | online | 2026-12-29 |
+| 23 | Khan Academy | Intro to SQL: Querying and Managing Data (SQLite, in-browser) | course | official free (nonprofit); account optional | 2026 (evergreen) | online (no login to start) | 2026-12-31 |
+| 24 | Saylor Academy | Spreadsheets — Excel & Google Sheets (PRDV004) + specialization | course | official free (CC); **account required** to enroll (badged) | 2026 | online | 2026-12-31 |
+| 25 | Wickham/Cetinkaya-Rundel/Grolemund | R for Data Science (2e) — official free online book | book | CC BY-NC-ND 3.0 | 2023 | online (no login) | 2026-12-31 |
+| 26 | mwaskom/seaborn-data | Starter dataset pack (titanic/iris/tips/flights CSVs) via `scripts/fetch-datasets.py` | datasets | canonical cleaned copies — see per-file README | 2026 | downloaded | 2026-12-31 |
+
+**Dec 2026 quarterly review (iter 21):** CS50x 2026 remains the current edition (no 2027 announced; runs through 2027-06-30) · Pro Git 3e in progress at progit3.com, 2e still canonical · Khan/Saylor evaluated and added; OpenLearn/OLI offered no better Excel/SQL fit this cycle. Next review due via the monthly automation (1st of month).
 
 ## Download channels used (all official/open)
 
@@ -69,5 +75,5 @@ The first four were visually confirmed as the creators' official uploads (Muse E
 - [ ] Microsoft Learn PL-300 / Power BI module updates (Copilot-in-Power BI evolving fast)
 - [ ] freeCodeCamp curriculum rebuild completion (v9/v10 tracks stabilizing)
 - [ ] Pro Git 3rd edition (Git 3.0 horizon)
-- [ ] Evaluate OpenLearn / Saylor / OLI / Khan Academy for downloadable video gaps (esp. Excel, SQL depth)
+- [x] Evaluate OpenLearn / Saylor / OLI / Khan Academy for downloadable video gaps (esp. Excel, SQL depth) — done 2026-12-31: Khan Intro to SQL + Saylor Spreadsheets added (rows 23–24); OpenLearn/OLI no better fit this cycle
 - [ ] New 2027 community full-courses for Power BI/Tableau (replace 2026/2027 embeds when superseded)

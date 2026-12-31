@@ -1,7 +1,7 @@
 {
-  "version": "2026.12.29-5",
-  "updated": "2026-12-29",
-  "reviewedAt": "2026-12-29",
+  "version": "2026.12.31-1",
+  "updated": "2026-12-31",
+  "reviewedAt": "2026-12-31",
   "philosophy": "Legal-only sources (open licenses, official free training, official Internet Archive collections). Video-first. No logins, no paywalls for anything in the hub. Downloaded copies are offline-first; official high-quality (1080p) streams are embedded where the provider publishes them on YouTube.",
   "coverageStrategy": "No single open course covers an entire commercial analytics syllabus (e.g. CodeWithHarry 2026). Strategy: one flagship comprehensive course (MIT 15.071 The Analytics Edge — the closest single open course to a full analytics bootcamp) plus topic-wise resources where each covers its subtopics completely.",
   "qualityNote": "Official open downloads for these MIT courses are 300k/360p lecture-quality (archive.org / OCW). 1080p+ exists only on the providers' official YouTube channels — downloading from YouTube violates their ToS, so the hub embeds official playlists for 1080p streaming instead (no login). Use the quality toggle on each watch page.",
@@ -14,7 +14,23 @@
       "folder": "01-data-analytics-foundations",
       "cwhSection": "Introduction to Data Analytics",
       "blurb": "The big picture: the analytics workflow, the quantitative methods that create a competitive edge, and computational/data-science thinking. Flagship: MIT's The Analytics Edge — the closest single open course to a complete analytics bootcamp.",
-      "subtopics": ["Analytics workflow", "Data mining & modeling", "Linear regression", "Logistic regression", "Decision trees", "Text analytics", "Clustering", "Linear & integer optimization", "Computational thinking", "Monte Carlo simulation", "Graph models", "Stochastic thinking", "Confidence intervals", "Sampling & standard error", "Experimental data"],
+      "subtopics": [
+        "Analytics workflow",
+        "Data mining & modeling",
+        "Linear regression",
+        "Logistic regression",
+        "Decision trees",
+        "Text analytics",
+        "Clustering",
+        "Linear & integer optimization",
+        "Computational thinking",
+        "Monte Carlo simulation",
+        "Graph models",
+        "Stochastic thinking",
+        "Confidence intervals",
+        "Sampling & standard error",
+        "Experimental data"
+      ],
       "resources": [
         {
           "id": "3b1b-linear-algebra",
@@ -28,8 +44,16 @@
           "priority": 4,
           "noLogin": true,
           "community": true,
-          "embed": { "kind": "playlist", "id": "PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab", "provider": "3Blue1Brown (official channel)", "quality": "1080p" },
-          "covers": ["Linear algebra", "Math for ML"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+            "provider": "3Blue1Brown (official channel)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Linear algebra",
+            "Math for ML"
+          ],
           "notes": "The best visual intuition for linear algebra anywhere — vectors, transformations, eigenvectors. Evergreen math that never goes stale; the quantitative foundation under ML and data science."
         },
         {
@@ -44,8 +68,22 @@
           "priority": 1,
           "localPath": "01-data-analytics-foundations/MIT-15.071-The-Analytics-Edge",
           "onlineUrl": "https://ocw.mit.edu/courses/15-071-the-analytics-edge-spring-2017/",
-          "embed": { "kind": "playlist", "id": "PLUl4u3cNGP61Q_FSXJUGkDJs1SMj5teGq", "provider": "MIT OpenCourseWare (official)", "quality": "1080p" },
-          "covers": ["Analytics workflow", "Data mining & modeling", "Linear regression", "Logistic regression", "Decision trees", "Text analytics", "Clustering", "Linear & integer optimization"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLUl4u3cNGP61Q_FSXJUGkDJs1SMj5teGq",
+            "provider": "MIT OpenCourseWare (official)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Analytics workflow",
+            "Data mining & modeling",
+            "Linear regression",
+            "Logistic regression",
+            "Decision trees",
+            "Text analytics",
+            "Clustering",
+            "Linear & integer optimization"
+          ],
           "notes": "FLAGSHIP. 193 session videos (lectures, recitations, cases) + full course ZIP (notes, problem sets, datasets, R code). Downloaded copies are 300k lecture-quality; toggle the official 1080p stream on any watch page."
         },
         {
@@ -59,9 +97,23 @@
           "media": "video",
           "priority": 2,
           "localPath": "01-data-analytics-foundations/MIT-6.0002-Computational-Thinking",
-          "embed": { "kind": "playlist", "id": "PLUl4u3cNGP619EG1wp0kT-7rDE_Az5TNd", "provider": "MIT OpenCourseWare (official)", "quality": "1080p" },
+          "embed": {
+            "kind": "playlist",
+            "id": "PLUl4u3cNGP619EG1wp0kT-7rDE_Az5TNd",
+            "provider": "MIT OpenCourseWare (official)",
+            "quality": "1080p"
+          },
           "onlineUrl": "https://ocw.mit.edu/courses/6-0002-introduction-to-computational-thinking-and-data-science-fall-2016/",
-          "covers": ["Computational thinking", "Monte Carlo simulation", "Graph models", "Stochastic thinking", "Confidence intervals", "Sampling & standard error", "Experimental data", "Linear & integer optimization"],
+          "covers": [
+            "Computational thinking",
+            "Monte Carlo simulation",
+            "Graph models",
+            "Stochastic thinking",
+            "Confidence intervals",
+            "Sampling & standard error",
+            "Experimental data",
+            "Linear & integer optimization"
+          ],
           "notes": "15 lecture videos (Grimson & Guttag) + materials ZIP (notes, problem sets, code). Pairs with 6.100L Python: optimization → stochastic thinking → simulation → inference."
         },
         {
@@ -74,7 +126,9 @@
           "access": "online",
           "media": "interactive",
           "noLogin": true,
-          "covers": ["Analytics workflow"],
+          "covers": [
+            "Analytics workflow"
+          ],
           "notes": "Official Microsoft learning path: data analytics concepts, tools and career basics. Free, browser-based, no account needed to read."
         },
         {
@@ -87,7 +141,9 @@
           "access": "online",
           "media": "docs",
           "noLogin": true,
-          "covers": ["Analytics workflow"],
+          "covers": [
+            "Analytics workflow"
+          ],
           "notes": "Curated index of MIT's free data-science offerings (OCW + MITx). Useful map for going deeper — probability, linear algebra, ML, analytics."
         }
       ]
@@ -100,7 +156,17 @@
       "folder": "02-excel-spreadsheets",
       "cwhSection": "Basic Excel + Advanced Excel",
       "blurb": "Excel is proprietary software, so there is no downloadable open course — use Microsoft's official free training (no login required) and pair it with this hub's Python/pandas track for the analytical deep end.",
-      "subtopics": ["Workbook basics", "Formulas & functions", "Formatting", "Sorting & filtering", "Pivot tables", "Charts", "Power Query", "VBA & macros", "Data validation"],
+      "subtopics": [
+        "Workbook basics",
+        "Formulas & functions",
+        "Formatting",
+        "Sorting & filtering",
+        "Pivot tables",
+        "Charts",
+        "Power Query",
+        "VBA & macros",
+        "Data validation"
+      ],
       "resources": [
         {
           "id": "ms-excel-m365",
@@ -113,7 +179,12 @@
           "media": "interactive",
           "noLogin": true,
           "priority": 1,
-          "covers": ["Workbook basics", "Formulas & functions", "Formatting", "Charts"],
+          "covers": [
+            "Workbook basics",
+            "Formulas & functions",
+            "Formatting",
+            "Charts"
+          ],
           "notes": "Official self-paced modules and learning paths. Browse all training and filter by Excel for pivot tables, Power Query and beyond."
         },
         {
@@ -127,7 +198,10 @@
           "media": "docs",
           "noLogin": true,
           "priority": 2,
-          "covers": ["Workbook basics", "Formulas & functions"],
+          "covers": [
+            "Workbook basics",
+            "Formulas & functions"
+          ],
           "notes": "Build a full workbook from scratch — including Copilot natural-language prompting. Latest 2026 edition."
         },
         {
@@ -140,8 +214,32 @@
           "access": "online",
           "media": "interactive",
           "noLogin": true,
-          "covers": ["Pivot tables", "Power Query", "VBA & macros", "Data validation", "Sorting & filtering"],
+          "covers": [
+            "Pivot tables",
+            "Power Query",
+            "VBA & macros",
+            "Data validation",
+            "Sorting & filtering"
+          ],
           "notes": "Full module catalog — search 'Excel' for pivot tables, Power Query, macros and data-validation modules."
+        },
+        {
+          "id": "saylor-spreadsheets",
+          "title": "Spreadsheets (Excel & Google Sheets)",
+          "provider": "Saylor Academy / Saylor University",
+          "providerUrl": "https://learn.saylor.org/course/view.php?id=1263",
+          "license": "Official free (CC-licensed course)",
+          "year": 2026,
+          "access": "online",
+          "media": "video",
+          "priority": 4,
+          "noLogin": false,
+          "covers": [
+            "Workbook basics",
+            "Formulas & functions",
+            "Charts"
+          ],
+          "notes": "Beginner-friendly Excel + Google Sheets course (PRDV004) with a free certificate. Enrollment/progress needs a free Saylor account (badged honestly — noLogin=false); first-course structured path beyond Microsoft's module browser. Reviewed Dec 2026."
         }
       ]
     },
@@ -153,7 +251,27 @@
       "folder": "03-python",
       "cwhSection": "Basic Python + Advanced Python",
       "blurb": "Zero to data-wrangling: MIT's current Python course (Fall 2022), Dr. Chuck's PY4E book + videos, the free Python Data Science Handbook notebooks (NumPy → Pandas → Matplotlib → Seaborn → ML), and freeCodeCamp's data-analysis certification.",
-      "subtopics": ["Variables & types", "Strings & I/O", "Branching", "Iteration & loops", "Functions", "Lists & tuples", "Dictionaries", "Recursion", "Classes & OOP", "Exceptions", "File handling", "Complexity", "NumPy", "Pandas", "Matplotlib", "Seaborn", "scikit-learn", "Web/CSV data", "SQLite"],
+      "subtopics": [
+        "Variables & types",
+        "Strings & I/O",
+        "Branching",
+        "Iteration & loops",
+        "Functions",
+        "Lists & tuples",
+        "Dictionaries",
+        "Recursion",
+        "Classes & OOP",
+        "Exceptions",
+        "File handling",
+        "Complexity",
+        "NumPy",
+        "Pandas",
+        "Matplotlib",
+        "Seaborn",
+        "scikit-learn",
+        "Web/CSV data",
+        "SQLite"
+      ],
       "resources": [
         {
           "id": "corey-schafer-python",
@@ -167,8 +285,21 @@
           "priority": 4,
           "noLogin": true,
           "community": true,
-          "embed": { "kind": "playlist", "id": "PL-osiE80TeTskrapNbzXhwoFUiLCjGgY7", "provider": "Corey Schafer (official channel)", "quality": "1080p" },
-          "covers": ["Variables & types", "Strings & I/O", "Branching", "Iteration & loops", "Functions", "Lists & tuples", "Dictionaries"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PL-osiE80TeTskrapNbzXhwoFUiLCjGgY7",
+            "provider": "Corey Schafer (official channel)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Variables & types",
+            "Strings & I/O",
+            "Branching",
+            "Iteration & loops",
+            "Functions",
+            "Lists & tuples",
+            "Dictionaries"
+          ],
           "notes": "The gold-standard free Python video series — clear, practical, beginner-to-intermediate. Evergreen fundamentals (Python basics haven't changed); a YouTube-style alternative to the MIT lectures and the py4e book."
         },
         {
@@ -183,8 +314,25 @@
           "priority": 1,
           "localPath": "03-python/MIT-6.100L-Intro-CS-Python-F2022",
           "onlineUrl": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
-          "embed": { "kind": "playlist", "id": "PLUl4u3cNGP62A-ynp6v6-LGBCzeH3VAQB", "provider": "MIT OpenCourseWare (official)", "quality": "1080p" },
-          "covers": ["Variables & types", "Strings & I/O", "Branching", "Iteration & loops", "Functions", "Lists & tuples", "Dictionaries", "Recursion", "Classes & OOP", "Exceptions", "Complexity"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLUl4u3cNGP62A-ynp6v6-LGBCzeH3VAQB",
+            "provider": "MIT OpenCourseWare (official)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Variables & types",
+            "Strings & I/O",
+            "Branching",
+            "Iteration & loops",
+            "Functions",
+            "Lists & tuples",
+            "Dictionaries",
+            "Recursion",
+            "Classes & OOP",
+            "Exceptions",
+            "Complexity"
+          ],
           "notes": "Dr. Ana Bell. 26 lecture videos (360p official OCW downloads) + materials ZIP (notes, problem sets, recitations, lecture code). Latest full-video MIT Python course. Official 1080p playlist embedded."
         },
         {
@@ -199,8 +347,22 @@
           "priority": 2,
           "localPath": "03-python/Python-for-Everybody",
           "onlineUrl": "https://www.py4e.com/book",
-          "embed": { "kind": "playlist", "id": "PLlRFEj9H3Oj7Bp8-DfGpfAfDBiblRfl5p", "provider": "Dr. Chuck (official)", "quality": "1080p" },
-          "covers": ["Variables & types", "Branching", "Iteration & loops", "Functions", "File handling", "Web/CSV data", "SQLite", "Matplotlib"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLlRFEj9H3Oj7Bp8-DfGpfAfDBiblRfl5p",
+            "provider": "Dr. Chuck (official)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Variables & types",
+            "Branching",
+            "Iteration & loops",
+            "Functions",
+            "File handling",
+            "Web/CSV data",
+            "SQLite",
+            "Matplotlib"
+          ],
           "notes": "The world's most popular programming course. Official free PDF (downloaded) + HTML book + official video playlist (embedded). Data-oriented: files, web data (JSON/APIs), databases, visualization."
         },
         {
@@ -215,7 +377,13 @@
           "priority": 3,
           "localPath": "03-python/Python-Data-Science-Handbook",
           "onlineUrl": "https://jakevdp.github.io/PythonDataScienceHandbook/",
-          "covers": ["NumPy", "Pandas", "Matplotlib", "Seaborn", "scikit-learn"],
+          "covers": [
+            "NumPy",
+            "Pandas",
+            "Matplotlib",
+            "Seaborn",
+            "scikit-learn"
+          ],
           "notes": "The complete book as runnable Jupyter notebooks (downloaded ZIP — extract to browse; the online HTML version needs no download). The standard reference for NumPy/Pandas/visualization."
         },
         {
@@ -229,8 +397,20 @@
           "media": "interactive",
           "priority": 4,
           "noLogin": true,
-          "embed": { "kind": "playlist", "id": "PLWKjhJtqVAblvI1i46ScbKV2jH1gdL7VQ", "provider": "freeCodeCamp (official)", "quality": "1080p" },
-          "covers": ["NumPy", "Pandas", "Matplotlib", "Seaborn", "data cleaning", "Visualization"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLWKjhJtqVAblvI1i46ScbKV2jH1gdL7VQ",
+            "provider": "freeCodeCamp (official)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "NumPy",
+            "Pandas",
+            "Matplotlib",
+            "Seaborn",
+            "data cleaning",
+            "Visualization"
+          ],
           "notes": "Learn free in-browser (no account); free certificate if you create one. Five portfolio projects: mean-median-mode, medical data viz, demographic analyzer, DFL health risks, time-series. Official course playlist embedded."
         }
       ]
@@ -243,7 +423,20 @@
       "folder": "04-sql",
       "cwhSection": "SQL for Data Analytics",
       "blurb": "Harvard's CS50 SQL is the gold standard for free: seven weeks from querying to scaling — SQLite → PostgreSQL → MySQL — with a final project on real-world datasets. No login needed to learn.",
-      "subtopics": ["Querying (SELECT)", "Relational design", "Normalization", "JOINs", "Views", "Indexes", "Transactions", "Constraints", "Optimization", "Scaling", "SQL-injection safety", "SQL + Python integration"],
+      "subtopics": [
+        "Querying (SELECT)",
+        "Relational design",
+        "Normalization",
+        "JOINs",
+        "Views",
+        "Indexes",
+        "Transactions",
+        "Constraints",
+        "Optimization",
+        "Scaling",
+        "SQL-injection safety",
+        "SQL + Python integration"
+      ],
       "resources": [
         {
           "id": "cs50-sql",
@@ -256,9 +449,27 @@
           "media": "video",
           "priority": 1,
           "noLogin": true,
-          "embed": { "kind": "playlist", "id": "PLhQjrBD2T382v1MBjNOhPu9SiJ1fsD4C0", "provider": "Harvard CS50 (official)", "quality": "1080p" },
-          "covers": ["Querying (SELECT)", "Relational design", "Normalization", "JOINs", "Views", "Indexes", "Transactions", "Constraints", "Optimization", "Scaling", "SQL-injection safety", "SQL + Python integration"],
-          "notes": "Weeks: Querying, Relating, Designing, Writing, Viewing, Optimizing, Scaling + Final Project. Free to take via the OpenCourseWare site; verified certificate optional via edX (paid). Official playlist embedded for 1080p streaming."
+          "embed": {
+            "kind": "playlist",
+            "id": "PLhQjrBD2T382v1MBjNOhPu9SiJ1fsD4C0",
+            "provider": "Harvard CS50 (official)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Querying (SELECT)",
+            "Relational design",
+            "Normalization",
+            "JOINs",
+            "Views",
+            "Indexes",
+            "Transactions",
+            "Constraints",
+            "Optimization",
+            "Scaling",
+            "SQL-injection safety",
+            "SQL + Python integration"
+          ],
+          "notes": "Weeks: Querying, Relating, Designing, Writing, Viewing, Optimizing, Scaling + Final Project. Free to take via the OpenCourseWare site; verified certificate optional via edX (paid). Official playlist embedded for 1080p streaming. Reviewed Dec 2026: still the current edition — no 2027 edition announced; the 2026 run continues through 2027-06-30 (CS50 may extend)."
         },
         {
           "id": "cs50x-sql-week",
@@ -270,8 +481,31 @@
           "access": "online",
           "media": "interactive",
           "noLogin": true,
-          "covers": ["Querying (SELECT)", "Constraints", "Indexes", "Transactions", "SQL-injection safety"],
-          "notes": "The current 2026 CS50x SQL week — tables, types, statements, constraints, indexes, race conditions and SQL-injection attacks, with the CS50 video player."
+          "covers": [
+            "Querying (SELECT)",
+            "Constraints",
+            "Indexes",
+            "Transactions",
+            "SQL-injection safety"
+          ],
+          "notes": "The current 2026 CS50x SQL week — tables, types, statements, constraints, indexes, race conditions and SQL-injection attacks, with the CS50 video player. Reviewed Dec 2026: still the current edition — no 2027 edition announced; the 2026 run continues through 2027-06-30 (CS50 may extend)."
+        },
+        {
+          "id": "khan-sql",
+          "title": "Intro to SQL: Querying and Managing Data",
+          "provider": "Khan Academy",
+          "providerUrl": "https://www.khanacademy.org/computing/computer-programming/sql",
+          "license": "Official free (nonprofit)",
+          "year": 2026,
+          "access": "online",
+          "media": "video",
+          "priority": 3,
+          "noLogin": true,
+          "covers": [
+            "Querying (SELECT)",
+            "JOINs"
+          ],
+          "notes": "Gentle in-browser SQLite course: short talk-throughs, then auto-graded challenges and projects. Free with no account to start (account only saves progress). No window functions/CTEs — pair with CS50 SQL for depth. Reviewed Dec 2026."
         }
       ]
     },
@@ -283,7 +517,20 @@
       "folder": "05-statistics-probability",
       "cwhSection": "Probability & Statistics for Data Analytics",
       "blurb": "MIT 18.05's full material set + two free OpenStax textbooks (CC-licensed, downloaded) + MIT's official probability lectures and StatQuest for intuition. Covers every subtopic of a commercial stats-for-analytics module.",
-      "subtopics": ["Descriptive statistics", "Mean/median/mode", "Variance & std deviation", "Probability rules", "Conditional probability", "Bayes' theorem", "Random variables", "Distributions (uniform, binomial, normal)", "Central limit theorem", "Confidence intervals", "Hypothesis testing", "Regression basics"],
+      "subtopics": [
+        "Descriptive statistics",
+        "Mean/median/mode",
+        "Variance & std deviation",
+        "Probability rules",
+        "Conditional probability",
+        "Bayes' theorem",
+        "Random variables",
+        "Distributions (uniform, binomial, normal)",
+        "Central limit theorem",
+        "Confidence intervals",
+        "Hypothesis testing",
+        "Regression basics"
+      ],
       "resources": [
         {
           "id": "openstax-stats",
@@ -296,7 +543,20 @@
           "media": "book",
           "priority": 1,
           "localPath": "05-statistics-probability/OpenStax-Introductory-Statistics-2e",
-          "covers": ["Descriptive statistics", "Mean/median/mode", "Variance & std deviation", "Probability rules", "Conditional probability", "Bayes' theorem", "Random variables", "Distributions (uniform, binomial, normal)", "Central limit theorem", "Confidence intervals", "Hypothesis testing", "Regression basics"],
+          "covers": [
+            "Descriptive statistics",
+            "Mean/median/mode",
+            "Variance & std deviation",
+            "Probability rules",
+            "Conditional probability",
+            "Bayes' theorem",
+            "Random variables",
+            "Distributions (uniform, binomial, normal)",
+            "Central limit theorem",
+            "Confidence intervals",
+            "Hypothesis testing",
+            "Regression basics"
+          ],
           "notes": "The complete standard university stats textbook — downloaded PDF, fully covers the subtopic list. Peer-reviewed, openly licensed."
         },
         {
@@ -310,7 +570,16 @@
           "media": "docs",
           "priority": 2,
           "localPath": "05-statistics-probability/MIT-18.05-Probability-Statistics-S2022",
-          "covers": ["Probability rules", "Conditional probability", "Bayes' theorem", "Random variables", "Distributions (uniform, binomial, normal)", "Confidence intervals", "Hypothesis testing", "Regression basics"],
+          "covers": [
+            "Probability rules",
+            "Conditional probability",
+            "Bayes' theorem",
+            "Random variables",
+            "Distributions (uniform, binomial, normal)",
+            "Confidence intervals",
+            "Hypothesis testing",
+            "Regression basics"
+          ],
           "notes": "Full MIT material set: lecture notes, problem sets + solutions, exams, R-studio resources, mathlets. This edition has no public full video set — use the embedded MIT probability playlist + StatQuest below for video."
         },
         {
@@ -324,7 +593,12 @@
           "media": "book",
           "priority": 3,
           "localPath": "05-statistics-probability/OpenStax-Introductory-Business-Statistics-2e",
-          "covers": ["Descriptive statistics", "Hypothesis testing", "Regression basics", "Confidence intervals"],
+          "covers": [
+            "Descriptive statistics",
+            "Hypothesis testing",
+            "Regression basics",
+            "Confidence intervals"
+          ],
           "notes": "Business-flavored statistics — the analytics-workforce edition of the OpenStax stats book. Downloaded PDF."
         },
         {
@@ -338,8 +612,19 @@
           "media": "video",
           "priority": 4,
           "noLogin": true,
-          "embed": { "kind": "playlist", "id": "PLUl4u3cNGP60hI9ATjSFgLZpbNJ7myAg6", "provider": "MIT OpenCourseWare (official)", "quality": "1080p" },
-          "covers": ["Probability rules", "Conditional probability", "Bayes' theorem", "Random variables", "Distributions (uniform, binomial, normal)"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLUl4u3cNGP60hI9ATjSFgLZpbNJ7myAg6",
+            "provider": "MIT OpenCourseWare (official)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Probability rules",
+            "Conditional probability",
+            "Bayes' theorem",
+            "Random variables",
+            "Distributions (uniform, binomial, normal)"
+          ],
           "notes": "MIT's official probability lecture playlist (Taren Denton-style short lectures). Streams at up to 1080p, no login."
         },
         {
@@ -354,8 +639,20 @@
           "priority": 5,
           "noLogin": true,
           "community": true,
-          "embed": { "kind": "playlist", "id": "PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9", "provider": "StatQuest (official channel)", "quality": "1080p" },
-          "covers": ["Descriptive statistics", "Distributions (uniform, binomial, normal)", "Central limit theorem", "Confidence intervals", "Hypothesis testing", "Regression basics"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9",
+            "provider": "StatQuest (official channel)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Descriptive statistics",
+            "Distributions (uniform, binomial, normal)",
+            "Central limit theorem",
+            "Confidence intervals",
+            "Hypothesis testing",
+            "Regression basics"
+          ],
           "notes": "The industry standard for statistics intuition (independent educator, not a university). Bite-sized, always current, continuously updated through 2026."
         }
       ]
@@ -368,7 +665,14 @@
       "folder": "06-data-visualization",
       "cwhSection": "Data Visualization (Power BI/Tableau units + Chart.js)",
       "blurb": "Visualization principles from The Analytics Edge Unit 7 (in your downloaded videos) + interactive chart building with Chart.js and D3 + the Matplotlib plotting reference. The full Python plotting track (pandas/seaborn notebooks) lives under Python.",
-      "subtopics": ["Perception & chart choice", "Dashboard design", "Interactive charts", "Plotting (Python)", "Storytelling with data"],
+      "subtopics": [
+        "Perception & chart choice",
+        "Dashboard design",
+        "Interactive charts",
+        "Plotting (Python)",
+        "Storytelling with data",
+        "Plotting (R)"
+      ],
       "resources": [
         {
           "id": "ae-unit7",
@@ -381,8 +685,17 @@
           "media": "video",
           "priority": 1,
           "localPath": "01-data-analytics-foundations/MIT-15.071-The-Analytics-Edge/videos",
-          "embed": { "kind": "playlist", "id": "PLUl4u3cNGP61Q_FSXJUGkDJs1SMj5teGq", "provider": "MIT OpenCourseWare (official)", "quality": "1080p" },
-          "covers": ["Perception & chart choice", "Dashboard design", "Storytelling with data"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLUl4u3cNGP61Q_FSXJUGkDJs1SMj5teGq",
+            "provider": "MIT OpenCourseWare (official)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Perception & chart choice",
+            "Dashboard design",
+            "Storytelling with data"
+          ],
           "notes": "Unit 7 sessions (files starting 7.x) inside the downloaded flagship course — visualization principles, effective charts and dashboard thinking from MIT Sloan."
         },
         {
@@ -395,7 +708,9 @@
           "access": "online",
           "media": "interactive",
           "noLogin": true,
-          "covers": ["Interactive charts"],
+          "covers": [
+            "Interactive charts"
+          ],
           "notes": "The most popular open chart library — canvas-based, no build step. Ideal for analyst dashboards (matches the Web-for-Analysts track)."
         },
         {
@@ -408,7 +723,10 @@
           "access": "online",
           "media": "interactive",
           "noLogin": true,
-          "covers": ["Interactive charts", "Dashboard design"],
+          "covers": [
+            "Interactive charts",
+            "Dashboard design"
+          ],
           "notes": "Low-level visualization grammar for custom, publication-quality charts. Observable examples included."
         },
         {
@@ -422,8 +740,27 @@
           "media": "docs",
           "priority": 3,
           "noLogin": true,
-          "covers": ["Plotting (Python)"],
+          "covers": [
+            "Plotting (Python)"
+          ],
           "notes": "The canonical Python plotting library — official docs, plot gallery and tutorials. Complements the Python track's pandas/seaborn notebooks."
+        },
+        {
+          "id": "r4ds",
+          "title": "R for Data Science (2nd ed.) — free online book",
+          "provider": "Hadley Wickham, Mine Cetinkaya-Rundel & Garrett Grolemund",
+          "providerUrl": "https://r4ds.hadley.nz/",
+          "license": "CC BY-NC-ND 3.0 (official free online edition)",
+          "year": 2023,
+          "access": "online",
+          "media": "book",
+          "priority": 4,
+          "noLogin": true,
+          "covers": [
+            "Plotting (R)",
+            "Dashboard design"
+          ],
+          "notes": "The canonical tidyverse book — ggplot2 plotting, data import, wrangling, tidying, programming in R. Pairs with 15.071's R sessions and the Python plotting track (same grammar, second language). Official site states it 'will always be free'. Reviewed Dec 2026."
         }
       ]
     },
@@ -435,7 +772,16 @@
       "folder": "07-powerbi-tableau",
       "cwhSection": "Data Visualization using Power BI + Tableau for Data Analytics",
       "blurb": "Vendor training is official and free with no login: Microsoft Learn's Power BI paths (updated 2026) and Tableau's free training videos. Desktop tools are free to download; publishing/sharing needs optional accounts.",
-      "subtopics": ["Data modeling", "DAX", "Power Query", "Reports & dashboards", "Publishing", "Tableau worksheets", "Maps", "Dashboard design"],
+      "subtopics": [
+        "Data modeling",
+        "DAX",
+        "Power Query",
+        "Reports & dashboards",
+        "Publishing",
+        "Tableau worksheets",
+        "Maps",
+        "Dashboard design"
+      ],
       "resources": [
         {
           "id": "lukebarousse-powerbi",
@@ -449,8 +795,18 @@
           "priority": 4,
           "noLogin": true,
           "community": true,
-          "embed": { "kind": "playlist", "id": "PL_CkpxkuPiT-erQVENjmjmCuXkwdeQkp0", "provider": "Luke Barousse (official channel)", "quality": "1080p" },
-          "covers": ["Power Query", "Data modeling", "Reports & dashboards", "DAX"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PL_CkpxkuPiT-erQVENjmjmCuXkwdeQkp0",
+            "provider": "Luke Barousse (official channel)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Power Query",
+            "Data modeling",
+            "Reports & dashboards",
+            "DAX"
+          ],
           "notes": "Recent (2025) practitioner-led Power BI full course — Power Query ETL, data modeling, DAX and dashboards. A practical complement to Microsoft's official PL-300 training; 1.8M+ views."
         },
         {
@@ -464,7 +820,13 @@
           "media": "interactive",
           "priority": 1,
           "noLogin": true,
-          "covers": ["Data modeling", "DAX", "Power Query", "Reports & dashboards", "Publishing"],
+          "covers": [
+            "Data modeling",
+            "DAX",
+            "Power Query",
+            "Reports & dashboards",
+            "Publishing"
+          ],
           "notes": "All official Power BI learning paths: modeling, visualizing, analyzing. Updated for 2026 (Copilot-in-Power BI included)."
         },
         {
@@ -478,7 +840,9 @@
           "media": "interactive",
           "priority": 2,
           "noLogin": true,
-          "covers": ["Reports & dashboards"],
+          "covers": [
+            "Reports & dashboards"
+          ],
           "notes": "The 21-minute official starter module: services, apps, visuals and reports. Best first click for this topic."
         },
         {
@@ -492,7 +856,12 @@
           "media": "interactive",
           "priority": 3,
           "noLogin": true,
-          "covers": ["Data modeling", "DAX", "Reports & dashboards", "Publishing"],
+          "covers": [
+            "Data modeling",
+            "DAX",
+            "Reports & dashboards",
+            "Publishing"
+          ],
           "notes": "The full instructor-led path behind the Power BI Data Analyst Associate certification. Training free; the exam itself is paid (noted in Career)."
         },
         {
@@ -505,7 +874,10 @@
           "access": "tool",
           "media": "tool",
           "noLogin": true,
-          "covers": ["Reports & dashboards", "Data modeling"],
+          "covers": [
+            "Reports & dashboards",
+            "Data modeling"
+          ],
           "notes": "Official free Windows desktop authoring tool — no account needed for local personal use (publishing/sharing requires a free Pro account). Install it to practice alongside the Learn modules."
         },
         {
@@ -519,7 +891,11 @@
           "media": "video",
           "priority": 4,
           "noLogin": true,
-          "covers": ["Tableau worksheets", "Maps", "Dashboard design"],
+          "covers": [
+            "Tableau worksheets",
+            "Maps",
+            "Dashboard design"
+          ],
           "notes": "Tableau's official free learning hub: training videos, courses and how-to tutorials for data analytics."
         },
         {
@@ -533,7 +909,12 @@
           "media": "video",
           "priority": 5,
           "noLogin": true,
-          "covers": ["Tableau worksheets", "Maps", "Dashboard design", "Reports & dashboards"],
+          "covers": [
+            "Tableau worksheets",
+            "Maps",
+            "Dashboard design",
+            "Reports & dashboards"
+          ],
           "notes": "Self-paced video tracks by product — including the new Tableau Studio. Includes Tableau Public for hands-on publishing practice (free)."
         },
         {
@@ -548,8 +929,17 @@
           "priority": 6,
           "community": true,
           "noLogin": true,
-          "embed": { "kind": "video", "id": "yfkTPw_jIcU", "provider": "Simplilearn (community)", "quality": "1080p" },
-          "covers": ["Data modeling", "Reports & dashboards", "DAX"],
+          "embed": {
+            "kind": "video",
+            "id": "yfkTPw_jIcU",
+            "provider": "Simplilearn (community)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Data modeling",
+            "Reports & dashboards",
+            "DAX"
+          ],
           "notes": "COMMUNITY (not vendor) — a 2026 end-to-end Power BI full course. Embedded for convenience; official Microsoft Learn paths above remain primary."
         },
         {
@@ -564,8 +954,17 @@
           "priority": 7,
           "community": true,
           "noLogin": true,
-          "embed": { "kind": "video", "id": "hODSe9c5r18", "provider": "Simplilearn (community)", "quality": "1080p" },
-          "covers": ["Tableau worksheets", "Maps", "Dashboard design"],
+          "embed": {
+            "kind": "video",
+            "id": "hODSe9c5r18",
+            "provider": "Simplilearn (community)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Tableau worksheets",
+            "Maps",
+            "Dashboard design"
+          ],
           "notes": "COMMUNITY (not vendor) — 10-hour beginner-to-dashboard Tableau course with free sample files. Newest edition found in research (2027)."
         }
       ]
@@ -578,7 +977,15 @@
       "folder": "08-git-github",
       "cwhSection": "Git & GitHub for Data Analysts",
       "blurb": "The official Pro Git book (CC-licensed) — downloaded as PDF + EPUB — plus git-scm.com's online book and interactive branching practice.",
-      "subtopics": ["Version control basics", "Branching & merging", "GitHub workflow", "Pull requests", "Remote repos", "Internals (object model)", ".gitignore"],
+      "subtopics": [
+        "Version control basics",
+        "Branching & merging",
+        "GitHub workflow",
+        "Pull requests",
+        "Remote repos",
+        "Internals (object model)",
+        ".gitignore"
+      ],
       "resources": [
         {
           "id": "progit",
@@ -591,8 +998,16 @@
           "media": "book",
           "priority": 1,
           "localPath": "08-git-github/Pro-Git-2nd-Edition",
-          "covers": ["Version control basics", "Branching & merging", "GitHub workflow", "Pull requests", "Remote repos", "Internals (object model)", ".gitignore"],
-          "notes": "The definitive official Git book — downloaded PDF + EPUB, complete offline. Being updated for Git 3.0; read online at git-scm.com (always current)."
+          "covers": [
+            "Version control basics",
+            "Branching & merging",
+            "GitHub workflow",
+            "Pull requests",
+            "Remote repos",
+            "Internals (object model)",
+            ".gitignore"
+          ],
+          "notes": "The definitive official Git book — downloaded PDF + EPUB, complete offline. Being updated for Git 3.0; read online at git-scm.com (always current). 3rd edition in progress at progit3.com (CC BY-NC-SA 3.0, revised for Git 3.0) — reviewed Dec 2026; 2e remains canonical until 3e ships."
         },
         {
           "id": "learn-git-branching",
@@ -605,7 +1020,10 @@
           "media": "interactive",
           "priority": 2,
           "noLogin": true,
-          "covers": ["Branching & merging", "Version control basics"],
+          "covers": [
+            "Branching & merging",
+            "Version control basics"
+          ],
           "notes": "Visual, gamified branching/merging/rebase practice directly in the browser. No account needed."
         },
         {
@@ -618,7 +1036,10 @@
           "access": "online",
           "media": "interactive",
           "priority": 3,
-          "covers": ["GitHub workflow", "Pull requests"],
+          "covers": [
+            "GitHub workflow",
+            "Pull requests"
+          ],
           "notes": "Official hands-on GitHub courses (issues, PRs, actions, Codespaces). Free — but requires a GitHub account, so it's marked as account-needed."
         }
       ]
@@ -631,7 +1052,15 @@
       "folder": "09-web-for-analysts",
       "cwhSection": "Web Development for Data Analysts (UI, Dashboards & Visualization)",
       "blurb": "Build dashboards and visual pages: freeCodeCamp's open curriculum, MDN as the reference, The Odin Project for the full path, Chart.js/D3 for charts (see Visualization topic).",
-      "subtopics": ["HTML", "CSS", "JavaScript", "Responsive design", "Fetching data (APIs)", "Chart libraries", "Deployment"],
+      "subtopics": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Responsive design",
+        "Fetching data (APIs)",
+        "Chart libraries",
+        "Deployment"
+      ],
       "resources": [
         {
           "id": "fcc-rwd",
@@ -644,7 +1073,11 @@
           "media": "interactive",
           "priority": 1,
           "noLogin": true,
-          "covers": ["HTML", "CSS", "Responsive design"],
+          "covers": [
+            "HTML",
+            "CSS",
+            "Responsive design"
+          ],
           "notes": "Learn HTML/CSS by building projects in the browser — no account needed to learn; free certificate optional. The standard free starting point."
         },
         {
@@ -658,7 +1091,11 @@
           "media": "interactive",
           "priority": 2,
           "noLogin": true,
-          "covers": ["JavaScript", "Fetching data (APIs)", "Chart libraries"],
+          "covers": [
+            "JavaScript",
+            "Fetching data (APIs)",
+            "Chart libraries"
+          ],
           "notes": "All free certifications: JavaScript (algorithms & data structures), Scientific Computing with Python, Data Analysis with Python, Data Visualization (D3 chart libraries). Curriculum rebuilt in 2026 — pick the newest v9/v10 tracks."
         },
         {
@@ -672,7 +1109,12 @@
           "media": "docs",
           "priority": 3,
           "noLogin": true,
-          "covers": ["HTML", "CSS", "JavaScript", "Fetching data (APIs)"],
+          "covers": [
+            "HTML",
+            "CSS",
+            "JavaScript",
+            "Fetching data (APIs)"
+          ],
           "notes": "The canonical web reference + structured learning area. Keep this open while building dashboards."
         },
         {
@@ -686,7 +1128,12 @@
           "media": "interactive",
           "priority": 4,
           "noLogin": true,
-          "covers": ["HTML", "CSS", "JavaScript", "Deployment"],
+          "covers": [
+            "HTML",
+            "CSS",
+            "JavaScript",
+            "Deployment"
+          ],
           "notes": "Full open-source full-stack path with real projects and deployment (Node/HN hosts). No account needed to browse the curriculum."
         }
       ]
@@ -699,7 +1146,13 @@
       "folder": "10-ai-tools",
       "cwhSection": "AI Tools for Data Analysts",
       "blurb": "Official free AI training & docs: Microsoft Learn's AI/Copilot modules, MIT's foundational-AI list, GitHub Copilot & Ollama (run LLMs locally), and StatQuest's ML playlist for fundamentals.",
-      "subtopics": ["AI concepts", "Prompting & copilots", "Local LLMs", "ML fundamentals", "AI-assisted development"],
+      "subtopics": [
+        "AI concepts",
+        "Prompting & copilots",
+        "Local LLMs",
+        "ML fundamentals",
+        "AI-assisted development"
+      ],
       "resources": [
         {
           "id": "krishnaik-machine-learning",
@@ -713,8 +1166,15 @@
           "priority": 4,
           "noLogin": true,
           "community": true,
-          "embed": { "kind": "playlist", "id": "PLZoTAELRMXVPBTrWtJkn3wWQxZkmTXGwe", "provider": "Krish Naik (official channel)", "quality": "1080p" },
-          "covers": ["ML fundamentals"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLZoTAELRMXVPBTrWtJkn3wWQxZkmTXGwe",
+            "provider": "Krish Naik (official channel)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "ML fundamentals"
+          ],
           "notes": "Comprehensive applied-ML roadmap — scikit-learn, classical algorithms (regression, random forests, clustering), end-to-end projects and interview prep. A practical complement to Karpathy (deep learning from scratch) and StatQuest (ML concepts)."
         },
         {
@@ -729,8 +1189,15 @@
           "priority": 4,
           "noLogin": true,
           "community": true,
-          "embed": { "kind": "playlist", "id": "PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ", "provider": "Andrej Karpathy (official channel)", "quality": "1080p" },
-          "covers": ["ML fundamentals"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ",
+            "provider": "Andrej Karpathy (official channel)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "ML fundamentals"
+          ],
           "notes": "The definitive free course on building neural networks from scratch — backpropagation (micrograd), then makemore and a GPT-style transformer. By Andrej Karpathy (ex-OpenAI/Tesla). Evergreen deep-learning foundation."
         },
         {
@@ -744,7 +1211,10 @@
           "media": "interactive",
           "priority": 1,
           "noLogin": true,
-          "covers": ["AI concepts", "Prompting & copilots"],
+          "covers": [
+            "AI concepts",
+            "Prompting & copilots"
+          ],
           "notes": "Filter/browse for 'AI' and 'Copilot': includes 'Introduction to AI concepts' (40 min) and the AI Engineer / Microsoft Copilot paths. Updated 2026."
         },
         {
@@ -757,7 +1227,10 @@
           "access": "online",
           "media": "docs",
           "noLogin": true,
-          "covers": ["AI concepts", "ML fundamentals"],
+          "covers": [
+            "AI concepts",
+            "ML fundamentals"
+          ],
           "notes": "MIT's curated map of foundational AI/ML courses and resources — the companion list to their 15 data-science courses."
         },
         {
@@ -770,7 +1243,10 @@
           "access": "online",
           "media": "docs",
           "noLogin": true,
-          "covers": ["AI-assisted development", "Prompting & copilots"],
+          "covers": [
+            "AI-assisted development",
+            "Prompting & copilots"
+          ],
           "notes": "Official docs for AI-assisted coding (Copilot Free tier exists). Setup guides for VS Code — matches the 'AI-assisted software development' module pattern."
         },
         {
@@ -783,7 +1259,10 @@
           "access": "tool",
           "media": "tool",
           "noLogin": true,
-          "covers": ["Local LLMs", "AI-assisted development"],
+          "covers": [
+            "Local LLMs",
+            "AI-assisted development"
+          ],
           "notes": "Run Llama, Qwen, DeepSeek etc. on your own machine — private, offline AI assistance for analysis work. Free open-source tool + docs."
         },
         {
@@ -798,8 +1277,15 @@
           "priority": 5,
           "community": true,
           "noLogin": true,
-          "embed": { "kind": "playlist", "id": "PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9", "provider": "StatQuest (official channel)", "quality": "1080p" },
-          "covers": ["ML fundamentals"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9",
+            "provider": "StatQuest (official channel)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "ML fundamentals"
+          ],
           "notes": "ML fundamentals the fun way: cross-validation, bias/variance, PCA, t-SNE, PyTorch intro — continuously updated (2026 RL videos included)."
         }
       ]
@@ -812,7 +1298,12 @@
       "folder": "11-capstone-projects",
       "cwhSection": "Project 1 - Greedy Uber Eats + Conclusion",
       "blurb": "Real assignments from your downloaded courses (Analytics Edge cases, 6.100L problem sets, CS50 SQL final project, freeCodeCamp portfolio projects) + open-data portals for your own capstone — the Greedy-Uber-Eats-style demand analysis pattern.",
-      "subtopics": ["Guided assignments", "Final projects", "Open datasets", "Portfolio pieces"],
+      "subtopics": [
+        "Guided assignments",
+        "Final projects",
+        "Open datasets",
+        "Portfolio pieces"
+      ],
       "resources": [
         {
           "id": "codebasics-projects",
@@ -826,8 +1317,16 @@
           "priority": 4,
           "noLogin": true,
           "community": true,
-          "embed": { "kind": "playlist", "id": "PLeo1K3hjS3utcb9nKtanhcn8jd2E0Hp9b", "provider": "codebasics (official channel)", "quality": "1080p" },
-          "covers": ["Portfolio pieces", "Final projects"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLeo1K3hjS3utcb9nKtanhcn8jd2E0Hp9b",
+            "provider": "codebasics (official channel)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Portfolio pieces",
+            "Final projects"
+          ],
           "notes": "Hands-on end-to-end data-analytics projects (Power BI + Excel + SQL) on real-life datasets — portfolio pieces that tie the tool topics together. Active industry-practitioner channel."
         },
         {
@@ -841,7 +1340,9 @@
           "media": "docs",
           "priority": 1,
           "localPath": "01-data-analytics-foundations/MIT-15.071-The-Analytics-Edge/materials",
-          "covers": ["Guided assignments"],
+          "covers": [
+            "Guided assignments"
+          ],
           "notes": "Inside the downloaded course ZIP (extract it — scripts/extract.sh does this): problem sets with solutions, case datasets (eHarmony, Framingham, D2Hawkeye, Boston housing), R notebooks. Real-world demand/prediction cases exactly like the Uber Eats project pattern."
         },
         {
@@ -855,7 +1356,9 @@
           "media": "docs",
           "priority": 2,
           "localPath": "03-python/MIT-6.100L-Intro-CS-Python-F2022/materials",
-          "covers": ["Guided assignments"],
+          "covers": [
+            "Guided assignments"
+          ],
           "notes": "Inside the downloaded ZIP: problem sets 0–4 with code, recitation notes, finger exercises + solutions."
         },
         {
@@ -869,7 +1372,10 @@
           "media": "interactive",
           "priority": 3,
           "noLogin": true,
-          "covers": ["Final projects", "Portfolio pieces"],
+          "covers": [
+            "Final projects",
+            "Portfolio pieces"
+          ],
           "notes": "Design and build a real database + app of your choice — a portfolio-grade SQL capstone. Specs public; submitting for feedback is optional (edX account)."
         },
         {
@@ -883,7 +1389,10 @@
           "media": "interactive",
           "priority": 4,
           "noLogin": true,
-          "covers": ["Portfolio pieces", "Final projects"],
+          "covers": [
+            "Portfolio pieces",
+            "Final projects"
+          ],
           "notes": "Five required build projects (demographic analyzer, medical visualizer, health-risks predictor, time-series) — the portfolio proof for your resume."
         },
         {
@@ -896,7 +1405,9 @@
           "access": "online",
           "media": "docs",
           "noLogin": true,
-          "covers": ["Open datasets"],
+          "covers": [
+            "Open datasets"
+          ],
           "notes": "Thousands of government datasets (CSV/JSON/API) — economics, transportation, health. No login. Great for Uber-Eats-style demand analyses."
         },
         {
@@ -909,7 +1420,9 @@
           "access": "online",
           "media": "docs",
           "noLogin": true,
-          "covers": ["Open datasets"],
+          "covers": [
+            "Open datasets"
+          ],
           "notes": "The classic clean datasets for practice (Titanic, marketing, energy…). Direct CSV downloads, no login."
         },
         {
@@ -922,7 +1435,9 @@
           "access": "online",
           "media": "docs",
           "noLogin": true,
-          "covers": ["Open datasets"],
+          "covers": [
+            "Open datasets"
+          ],
           "notes": "Large real-world city datasets (taxi, 311, transportation) — ideal for time-sensitive demand analysis projects."
         },
         {
@@ -935,7 +1450,9 @@
           "access": "online",
           "media": "interactive",
           "noLogin": true,
-          "covers": ["Open datasets"],
+          "covers": [
+            "Open datasets"
+          ],
           "notes": "Search engine across thousands of repository datasets — find capstone data by topic without accounts."
         },
         {
@@ -948,8 +1465,28 @@
           "access": "online",
           "media": "interactive",
           "noLogin": false,
-          "covers": ["Open datasets", "Guided assignments", "Portfolio pieces"],
+          "covers": [
+            "Open datasets",
+            "Guided assignments",
+            "Portfolio pieces"
+          ],
           "notes": "ACCOUNT REQUIRED (marked honestly). The largest free dataset/community hub; Kaggle Learn micro-courses are free with an account."
+        },
+        {
+          "id": "starter-datasets",
+          "title": "Starter dataset pack (local CSVs)",
+          "provider": "mwaskom/seaborn-data",
+          "providerUrl": "https://github.com/mwaskom/seaborn-data",
+          "license": "Canonical cleaned copies (see datasets/README.md per file)",
+          "year": 2026,
+          "access": "downloaded",
+          "media": "data",
+          "priority": 5,
+          "localPath": "11-capstone-projects/datasets",
+          "covers": [
+            "Open datasets"
+          ],
+          "notes": "Four small practice CSVs (titanic, iris, tips, flights) fetched by scripts/fetch-datasets.py into library/11-capstone-projects/datasets/ — enough to start EDA/regression/time-series immediately, offline. Regenerate any time with the script."
         }
       ]
     },
@@ -961,7 +1498,11 @@
       "folder": "12-career",
       "cwhSection": "Conclusion / How to Apply for Jobs",
       "blurb": "Free ways to prove skills: Microsoft's PL-300 learning path, freeCodeCamp's free certificates, and Kaggle's Learn micro-courses. Honest notes on what needs an account or paid exam.",
-      "subtopics": ["Free certificates", "Microsoft credentials", "Portfolio strategy"],
+      "subtopics": [
+        "Free certificates",
+        "Microsoft credentials",
+        "Portfolio strategy"
+      ],
       "resources": [
         {
           "id": "alextheanalyst-portfolio",
@@ -975,8 +1516,15 @@
           "priority": 4,
           "noLogin": true,
           "community": true,
-          "embed": { "kind": "playlist", "id": "PLUaB-1hjhk8H48Pj32z4GZgGWyylqv85f", "provider": "Alex The Analyst (official channel)", "quality": "1080p" },
-          "covers": ["Portfolio strategy"],
+          "embed": {
+            "kind": "playlist",
+            "id": "PLUaB-1hjhk8H48Pj32z4GZgGWyylqv85f",
+            "provider": "Alex The Analyst (official channel)",
+            "quality": "1080p"
+          },
+          "covers": [
+            "Portfolio strategy"
+          ],
           "notes": "Practical data-analyst career track: guided SQL/Excel/Power BI projects, portfolio building and interview prep. Complements the academic MIT content with real-world analyst workflow. Active channel."
         },
         {
@@ -990,7 +1538,9 @@
           "media": "interactive",
           "priority": 1,
           "noLogin": true,
-          "covers": ["Microsoft credentials"],
+          "covers": [
+            "Microsoft credentials"
+          ],
           "notes": "Training is 100% free. The certification exam itself is paid (~$165) — optional; the path alone is resume-worthy skill proof."
         },
         {
@@ -1004,7 +1554,10 @@
           "media": "interactive",
           "priority": 2,
           "noLogin": true,
-          "covers": ["Free certificates", "Portfolio strategy"],
+          "covers": [
+            "Free certificates",
+            "Portfolio strategy"
+          ],
           "notes": "Completely free course + verified certificate (account needed only for the certificate itself). Data Analysis with Python, Scientific Computing, Responsive Web Design, JavaScript."
         },
         {
@@ -1017,7 +1570,9 @@
           "access": "online",
           "media": "interactive",
           "priority": 3,
-          "covers": ["Portfolio strategy"],
+          "covers": [
+            "Portfolio strategy"
+          ],
           "notes": "ACCOUNT REQUIRED (marked honestly). Short hands-on courses (Python, Pandas, SQL, ML explainability, data viz) with certificates — free."
         }
       ]
