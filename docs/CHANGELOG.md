@@ -61,9 +61,19 @@ Done on the Windows workstation (no `library/`, no AWS CLI — live S3/CloudFron
     `/sync-config.json` + token exist — signed-out stays localStorage-only.
   - CI: merge tests + `tsc` gate the deploy; CDK outputs generate
     `web/sync-config.json` before the S3 sync. (`web/sync-config.json` gitignored.)
+  - **Deployed 2026-12-31** (same day, via CDK with CLI profile `ocw` — this
+    workstation's `default` profile holds only placeholder keys): endpoint
+    `https://z7gkuq7bvd.execute-api.us-east-1.amazonaws.com`, pool
+    `us-east-1_phootz2Wu`, table `ocw-progress`. Smoke: unauthenticated
+    GET/PUT `/progress` → 401 ✓. Ops quirk found: the deployed template carried
+    PITR + `ReservedConcurrentExecutions: 2`, but the created resources didn't
+    pick them up — applied via CLI (`lambda put-function-concurrency`,
+    `dynamodb update-continuous-backups`), verified live (PITR ENABLED 35 d,
+    reserved = 2). Watch for the same on CI deploys of this stack.
   - **Not yet:** sign-in UI/token provisioning (backend accepts any pool ID
-    token; store it as `ocw.sync.idToken`), Phase ④ budget/alarms. Pushing
-    this iteration deploys `OcwcProgressStack` via the existing OIDC workflow.
+    token; store it as `ocw.sync.idToken`), authenticated round-trip smoke
+    (needs an SRP-capable test harness or the sign-in UI), Phase ④ budget/alarms.
+    A future push re-deploys all stacks via the existing OIDC workflow (idempotent).
 - **Local caveat (unchanged):** this workstation has no `library/` — local hub
   serves UI/catalog/committed-manifest/captions with media 404s; the live site
   remains the full-media experience until the 7.57 GB tree is restored here.
