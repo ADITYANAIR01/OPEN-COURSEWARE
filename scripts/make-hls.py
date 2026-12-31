@@ -26,6 +26,7 @@ import subprocess
 import sys
 import time
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -86,11 +87,29 @@ def upload(out_dir: Path, rel_dir: str, profile: str) -> None:
         raise RuntimeError(f"s3 sync failed for {rel_dir}: {r.stderr[-400:]}")
 
 
+def convert_one(rel: str, do_upload: bool, profile: str, keep_local: bool):
+    """Transcode (+upload). Returns (rel, ok, detail). Upload failures keep the
+    local output and report failure so the run continues (resumable)."""
+    try:
+        out_dir = transcode(rel)
+        rel_dir = Path(rel).with_suffix("").as_posix()
+        if do_upload:
+            upload(out_dir, rel_dir, profile)
+            if not keep_local:
+                shutil.rmtree(out_dir, ignore_errors=True)
+        return rel, True, rel_dir
+    except Exception as e:
+        return rel, False, str(e)[:200]
+
+
 def main():
     ap = argparse.ArgumentParser(description="Transcode videos to HLS")
     ap.add_argument("--limit", type=int, default=5, help="max videos this run (default 5)")
     ap.add_argument("--all", action="store_true", help="convert every unconverted video")
     ap.add_argument("--upload", action="store_true", help="sync outputs to the library bucket hls/ prefix")
+    ap.add_argument("--upload-only", action="store_true", help="only upload already-transcoded local dirs in the map")
+    ap.add_argument("--keep-local", action="store_true", help="keep hls-out/ copies after upload (default: delete)")
+    ap.add_argument("--workers", type=int, default=3, help="parallel encodes (default 3)")
     ap.add_argument("--profile", default=os.environ.get("AWS_PROFILE", ""), help="AWS profile for --upload")
     ap.add_argument("--only", default="", help="substring filter on video path (e.g. Session_1.1.01)")
     args = ap.parse_args()
@@ -99,23 +118,40 @@ def main():
         return 2
     manifest = json.loads((ROOT / "data" / "manifest.json").read_text())
     hls_map = load_hls_map()
+
+    if args.upload_only:
+        todo = [rel for rel, rel_dir in hls_map.items() if (HLS_OUT / rel_dir).is_dir()]
+        print(f"make-hls: upload-only for {len(todo)} mapped dir(s)")
+        t0 = time.time()
+        failed = 0
+        with ThreadPoolExecutor(max_workers=args.workers) as ex:
+            for rel, ok, detail in ex.map(lambda r: (r, *convert_one(r, True, args.profile, True)[1:]), todo):
+                if not ok:
+                    failed += 1
+                    print(f"  ✗ upload failed {rel}: {detail}")
+        print(f"make-hls: upload-only done in {time.time() - t0:.0f}s · failures: {failed}")
+        return 1 if failed else 0
+
     todo = [f["path"] for f in manifest["files"]
             if f["kind"] == "video" and f["path"] not in hls_map
             and (args.only in f["path"] if args.only else True)]
     if not args.all:
         todo = todo[: args.limit]
-    print(f"make-hls: {len(todo)} video(s) to convert (map already has {len(hls_map)})")
+    print(f"make-hls: {len(todo)} video(s) to convert (map already has {len(hls_map)}), {args.workers} workers")
     t0 = time.time()
-    for rel in todo:
-        out_dir = transcode(rel)
-        rel_dir = Path(rel).with_suffix("").as_posix()
-        if args.upload:
-            upload(out_dir, rel_dir, args.profile)
-        hls_map[rel] = rel_dir
-        save_hls_map(hls_map)
-        print(f"  ✓ {rel} → hls/{rel_dir}/ ({time.time() - t0:.0f}s elapsed)")
-    print(f"make-hls: done in {time.time() - t0:.0f}s · map entries: {len(hls_map)}")
-    return 0
+    done = failed = 0
+    with ThreadPoolExecutor(max_workers=args.workers) as ex:
+        for rel, ok, detail in ex.map(lambda r: convert_one(r, args.upload, args.profile, args.keep_local), todo):
+            if ok:
+                hls_map[rel] = detail
+                save_hls_map(hls_map)  # persist incrementally (resumable)
+                done += 1
+                print(f"  ✓ {rel} ({time.time() - t0:.0f}s elapsed)")
+            else:
+                failed += 1
+                print(f"  ✗ {rel}: {detail}")
+    print(f"make-hls: done={done} failed={failed} in {time.time() - t0:.0f}s · map entries: {len(hls_map)}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

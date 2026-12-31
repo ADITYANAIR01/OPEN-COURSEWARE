@@ -4,6 +4,23 @@ All notable changes to this project. Semantic-ish versioning: `YYYY.MM.DD-n`.
 
 ## Improvement loop — 2026-12-31
 
+### Iteration 23 — Light theme, remappable shortcuts, guardrails completed; library restore + full HLS batch in flight
+- **Light theme** (`[data-theme="light"]`): full variable override set, verified
+  ≥5.0:1 contrast on every text/surface pair (scripted calc; faint darkened to
+  #66665c after a 4.44 marginal fail). Masthead ☀️/🌙 toggle, persisted
+  (`ocw.theme`), applied pre-paint via inline head script (no flash).
+- **Shortcut customization**: letter bindings (fullscreen/next/prev/done/notes)
+  stored in `ocw.keys.v1`, read by the player; the `?` overlay's chips are
+  click-to-rebind (capture next keypress). Player hints reflect live bindings.
+- **Phase ④ completed**: S3 GetRequests spike alarm (100k/day, library bucket)
+  deployed; **Cost Anomaly Detection** monitor (`ocw-account-anomaly`, account
+  scoped) + IMMEDIATE subscription → alerts SNS topic ($5 impact threshold).
+  SNS email subscription intentionally left unset (user decision — topic-only).
+- **In flight:** `scripts/pull-library.py` restoring the full 7.57 GB library/
+  from CloudFront (resumable, size-verified), then `scripts/make-hls.py --all
+  --upload` (now parallel + upload-failure-tolerant + local cleanup) transcodes
+  the remaining 233 videos. Completion + verification in the next entry.
+
 ### Iteration 22 — HLS pipeline proven end-to-end (Phase ⑤ stretch started)
 - **`scripts/make-hls.py`**: transcodes manifest videos (local or cloud source)
   to single-rendition 360p HLS (libx264 ultrafast CRF28, 6 s segments),

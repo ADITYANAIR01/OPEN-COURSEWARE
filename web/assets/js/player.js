@@ -11,6 +11,15 @@ const dirOf = (p) => p.slice(0, p.lastIndexOf("/"));
 const stemOf = (p) => p.split("/").pop().replace(/\.[a-z0-9]+$/i, "");
 const thumbGrad = (seed, i = 0) => { let h = (i * 67) % 360; for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) % 360; h = (h + i * 47) % 360; return `background:linear-gradient(135deg,hsl(${h} 60% 26%),hsl(${(h + 60) % 360} 65% 14%))`; };
 
+// Remappable letter shortcuts (ocw.keys.v1; defaults shown in the ? overlay).
+// Space/arrows/J/L stay fixed by media-player convention.
+export const DEFAULT_KEYS = { fullscreen: "f", next: "n", prev: "p", done: "m", notes: "x" };
+export function getKeys() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("ocw.keys.v1") || "{}"); } catch { /* fresh */ }
+  return { ...DEFAULT_KEYS, ...saved };
+}
+
 export function cleanupWatch() {
   try { activeHls?.destroy(); } catch { /* gone */ }
   activeHls = null;
@@ -140,7 +149,7 @@ export function mountWatch(el, file, own) {
       </div>
       <div class="kbd-hints">
         <span><kbd>space</kbd> play</span><span><kbd>←</kbd><kbd>→</kbd> ±5s</span><span><kbd>J</kbd><kbd>L</kbd> ±10s</span>
-        <span><kbd>F</kbd> fullscreen</span><span><kbd>N</kbd>/<kbd>P</kbd> next/prev</span><span><kbd>M</kbd> done</span><span><kbd>X</kbd> notes</span><span><kbd>?</kbd> all shortcuts</span>
+        <span><kbd>${esc(getKeys().fullscreen.toUpperCase())}</kbd> fullscreen</span><span><kbd>${esc(getKeys().next.toUpperCase())}</kbd>/<kbd>${esc(getKeys().prev.toUpperCase())}</kbd> next/prev</span><span><kbd>${esc(getKeys().done.toUpperCase())}</kbd> done</span><span><kbd>${esc(getKeys().notes.toUpperCase())}</kbd> notes</span><span><kbd>?</kbd> all shortcuts</span>
       </div>
     </div>
     <aside class="upnext" aria-label="Up next">
@@ -250,17 +259,19 @@ export function mountWatch(el, file, own) {
     if (!el.isConnected) return;
     if (/input|textarea/i.test(document.activeElement?.tagName || "")) return;
     const v = current?.video || video;
+    const keys = getKeys();
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === keys.fullscreen) { shell.requestFullscreen?.(); return; }
+    if (k === keys.next) { goTo(idx + 1); return; }
+    if (k === keys.prev) { goTo(idx - 1); return; }
+    if (k === keys.done) { markDone(); return; }
+    if (k === keys.notes) { toggleNotes(file.path, { getTime: () => video.currentTime }); return; }
     switch (e.key) {
       case " ": case "k": e.preventDefault(); v.paused ? v.play() : v.pause(); break;
       case "ArrowLeft": v.currentTime -= 5; break;
       case "ArrowRight": v.currentTime += 5; break;
       case "j": v.currentTime -= 10; break;
       case "l": v.currentTime += 10; break;
-      case "f": shell.requestFullscreen?.(); break;
-      case "n": goTo(idx + 1); break;
-      case "p": goTo(idx - 1); break;
-      case "m": markDone(); break;
-      case "x": toggleNotes(file.path, { getTime: () => video.currentTime }); break;
       default: return;
     }
   };

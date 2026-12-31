@@ -12,7 +12,7 @@ data/thumbs/
 # macOS / editor cruft
 .DS_Store
 *.log
-server/__pycache__/
+__pycache__/
 
 # CDK build artifacts (infra source in cdk/ IS versioned)
 cdk/node_modules/

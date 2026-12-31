@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("ocw.theme")||"dark"}catch{}</script>
   <title>OpenCourseware</title>
   <meta name="description" content="OpenCourseware Hub: downloaded offline courses + official free streams. No logins, no paywalls.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎓%3C/text%3E%3C/svg%3E">
@@ -23,6 +24,7 @@
     </div>
     <nav class="head-actions" aria-label="Quick actions">
       <a class="btn btn-ghost btn-sm" href="#/progress"><span class="lbl">My progress</span>📊</a>
+      <button class="icon-btn" id="themeBtn" title="Toggle light/dark theme">☀️</button>
       <button class="icon-btn" id="accountBtn" title="Sign in (optional) — sync progress across devices">👤</button>
       <button class="icon-btn" id="surpriseBtn" title="Surprise me — random unwatched lecture">🎲</button>
       <button class="icon-btn" id="rescanBtn" title="Re-scan the library folder">⟳</button>

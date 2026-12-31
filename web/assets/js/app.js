@@ -7,7 +7,7 @@ import {
 import { api } from "./api.js";
 import { toast, crumbsHTML, dispName } from "./ui.js";
 import * as views from "./views.js";
-import { cleanupWatch } from "./player.js";
+import { cleanupWatch, getKeys } from "./player.js";
 import { closeNotes } from "./notes.js";
 import { initSync } from "./sync.js";
 import { mountAuth } from "./auth.js";
@@ -127,21 +127,33 @@ function goSearch() {
   searchInput.blur();
 }
 
+function paintThemeBtn() {
+  const b = $("#themeBtn");
+  if (!b) return;
+  const light = document.documentElement.dataset.theme === "light";
+  b.textContent = light ? "🌙" : "☀️";
+  b.title = light ? "Switch to dark theme" : "Switch to light theme";
+}
+
 // ---------- keyboard help overlay (?) ----------
 function showKeyboardHelp() {
   document.querySelector(".modal-backdrop")?.remove();
+  const keys = getKeys();
+  const bindBtn = (action, label) =>
+    `<button class="chip" data-bind="${action}" title="Click, then press a key to rebind">${esc((keys[action] || "").toUpperCase())}</button>`;
   const rows = [
     ["<kbd>/</kbd>", "Focus search"],
     ["<kbd>Space</kbd> / <kbd>K</kbd>", "Play / pause (watch page)"],
     ["<kbd>←</kbd> <kbd>→</kbd>", "Seek ∓ 5 seconds"],
     ["<kbd>J</kbd> / <kbd>L</kbd>", "Seek ∓ 10 seconds"],
-    ["<kbd>F</kbd>", "Fullscreen player"],
-    ["<kbd>N</kbd> / <kbd>P</kbd>", "Next / previous lecture"],
-    ["<kbd>M</kbd>", "Toggle lecture complete"],
-    ["<kbd>X</kbd>", "Notes drawer"],
+    [bindBtn("fullscreen"), "Fullscreen player"],
+    [`${bindBtn("next")} / ${bindBtn("prev")}`, "Next / previous lecture"],
+    [bindBtn("done"), "Toggle lecture complete"],
+    [bindBtn("notes"), "Notes drawer"],
     ["<kbd>↑</kbd> <kbd>↓</kbd> + <kbd>Enter</kbd>", "Search suggestions"],
     ["<kbd>Esc</kbd>", "Close dialog / suggestions"],
-  ].map(([k, v]) => `<div class="row between" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${k}</span><span class="muted small">${v}</span></div>`).join("");
+  ].map(([k, v]) => `<div class="row between" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${k}</span><span class="muted small">${v}</span></div>`).join("")
+    + `<p class="faint xs mt2">Letter shortcuts (chips) are rebindable: click one, then press any letter key. Saved in this browser profile.</p>`;
   const wrap = document.createElement("div");
   wrap.className = "modal-backdrop";
   wrap.innerHTML = `<div class="modal-card" role="dialog" aria-label="Keyboard shortcuts">
@@ -153,6 +165,23 @@ function showKeyboardHelp() {
   wrap.querySelector("#kbdClose").addEventListener("click", close);
   wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
   wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  wrap.querySelectorAll("[data-bind]").forEach((b) => b.addEventListener("click", () => {
+    const action = b.dataset.bind;
+    b.textContent = "press a letter…";
+    const capture = (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      document.removeEventListener("keydown", capture, true);
+      if (ev.key && ev.key.length === 1 && !["/", "?"].includes(ev.key)) {
+        const all = getKeys();
+        all[action] = ev.key.toLowerCase();
+        try { localStorage.setItem("ocw.keys.v1", JSON.stringify(all)); } catch { /* private mode */ }
+        toast(`${action} → ${ev.key.toUpperCase()}`);
+      }
+      showKeyboardHelp(); // repaint with the new binding
+    };
+    document.addEventListener("keydown", capture, true);
+  }));
   wrap.querySelector("#kbdClose").focus();
 }
 
@@ -236,6 +265,13 @@ function bind() {
     else if (e.key === "?") { e.preventDefault(); showKeyboardHelp(); }
   });
   mountAuth($("#accountBtn"));
+  paintThemeBtn();
+  $("#themeBtn")?.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("ocw.theme", next); } catch { /* private mode */ }
+    paintThemeBtn();
+  });
   $("#surpriseBtn")?.addEventListener("click", surpriseMe);
   $("#rescanBtn")?.addEventListener("click", rescan);
   // Cloud build (S3 + CloudFront static): no server to rescan — the manifest is a

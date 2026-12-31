@@ -190,6 +190,24 @@ export class OcwcProgressStack extends Stack {
       treatMissingData: TreatMissingData.IGNORE,
     }).addAlarmAction(new SnsAction(alerts));
 
+    // S3 request-spike tripwire (media bucket; daily GET count). Legit use is
+    // ~hundreds–low thousands/day; 100k/day means a misconfigured client or
+    // abuse. (Standard S3 request metrics arrive daily; alarm is coarse by design.)
+    new Alarm(this, "S3GetSpikeAlarm", {
+      alarmDescription: "Library bucket GET requests >100k/day (spike tripwire)",
+      metric: new Metric({
+        namespace: "AWS/S3",
+        metricName: "NumberOfGetRequests",
+        dimensionsMap: { BucketName: "adityanair-ocw-library" },
+        statistic: "Sum",
+        period: Duration.days(1),
+      }),
+      threshold: 100_000,
+      comparisonOperator: ComparisonOperator.GREATER_THAN_THRESHOLD,
+      evaluationPeriods: 1,
+      treatMissingData: TreatMissingData.IGNORE,
+    }).addAlarmAction(new SnsAction(alerts));
+
     // $25/mo account budget (alert-only budgets are free). Actual spend at
     // personal scale is ~$1/mo; this is a runaway-cost tripwire, not a meter.
     new CfnBudget(this, "MonthlyBudget", {
