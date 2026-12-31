@@ -109,6 +109,16 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] Captions wired to the player: `data/captions.json` exact pairing from OCW leaf pages (193/234 videos), stem fallback, client-side SRT→VTT; dual-mode synced artifact
 - [x] Prod-QA quick wins: progress-pill wording, hashed-PDF display names, chip-bar overflow fades, search clear, `--faint` contrast (5.59:1), live-URL fallbacks
 - [x] AWS Phase ③: pure TS merge (`cdk/lib/progress-merge.ts`, 10 unit tests) + Lambda handler (`srvTs` stamping, ≤10 KB delta cap) + `OcwcProgressStack` (Cognito/DynamoDB PITR/API GW JWT, synth-verified) + browser sync client (`sync.js`, parity-tested mirror) + CI sync-config generation
-- [ ] Sign-in UI + token refresh for sync (backend/client ready; token via `ocw.sync.idToken` meanwhile)
-- [ ] AWS Phase ④ remainder: $25 budget + anomaly detection + CloudWatch alarms (reserved-concurrency/throttle/CORS already in stack)
-- [ ] Regenerate thumbnails with ffmpeg `--force` and re-sync (kills the duplicate t=0 thumbs on the live site)
+- [x] Sign-in UI + token refresh for sync (iter 18: `auth.js` modal + refresh-on-401; authenticated smoke passed, payload-2.0 bug caught+fixed)
+- [~] AWS Phase ④ remainder: $25 budget + Lambda/API alarms + SNS topic deployed (iter 18); remaining manual: subscribe an email to the Alerts topic, optional S3 GetRequests alarm + Cost Anomaly Detection
+- [x] Regenerate thumbnails with ffmpeg `--force` and re-sync (iter 19: 234/234 unique via `scripts/thumbs-cloud.py`, synced to S3)
+
+## Phase 7 — Iterations 19–22: durations, pdf.js, content batch, HLS pipeline
+
+- [x] Manifest durations for all 234 videos (`scripts/probe-durations.py`); badges show pre-play (iter 19)
+- [x] pdf.js in-app viewer, vendored + lazy pages (iter 20); manifest-diff tool + download-status panel (iter 20)
+- [x] Dataset starter pack + Khan/Saylor/R4DS catalog additions + Dec-2026 quarterly review (iter 21)
+- [x] Startup helpers (PS1/launchd) + monthly SOURCES-review automation (iter 21)
+- [x] HLS pipeline proven end-to-end: transcoder, player (native/hls.js), S3+CloudFront, live sample (iter 22)
+- [ ] Full-library HLS batch (`scripts/make-hls.py --all --upload`) — resumable, run when desired
+- [ ] Light-theme pass (theme stub was removed in iter 13; needs a real design pass — deferred)
